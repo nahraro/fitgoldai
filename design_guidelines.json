@@ -1,0 +1,111 @@
+{
+  "theme": "dark",
+  "archetype": "2 - Performance Pro",
+  "domain": "Fitness & Health Coaching App",
+  "style_concept": "Notion (clean, minimal, card-based) + Nike Training Club (athletic, high-contrast, tactical)",
+  "colors": {
+    "background": "#0A0A0A",
+    "surface": "#141414",
+    "surface_hover": "#1F1F1F",
+    "border": "#262626",
+    "primary": "#007AFF",
+    "primary_hover": "#005BB5",
+    "accent_energy": "#FF3B30",
+    "accent_success": "#34C759",
+    "text_primary": "#FFFFFF",
+    "text_secondary": "#A3A3A3",
+    "text_tertiary": "#525252"
+  },
+  "typography": {
+    "font_family": {
+      "headings": "'Barlow Condensed', sans-serif",
+      "body": "'Inter', sans-serif",
+      "mono": "'JetBrains Mono', monospace"
+    },
+    "scale": {
+      "h1": "text-4xl sm:text-5xl lg:text-6xl font-black uppercase tracking-tight",
+      "h2": "text-2xl sm:text-3xl lg:text-4xl font-bold uppercase tracking-tight",
+      "h3": "text-xl sm:text-2xl font-semibold uppercase tracking-tight",
+      "h4": "text-lg sm:text-xl font-medium",
+      "body": "text-base font-normal leading-relaxed tracking-normal",
+      "small": "text-sm font-medium",
+      "label": "text-xs font-bold uppercase tracking-[0.2em]"
+    },
+    "rules": [
+      "Use Barlow Condensed for all metrics, numbers, and main section headers to give a heavy-weight athletic feel.",
+      "Use Inter for conversational chat text and long paragraphs to maintain Notion-like readability.",
+      "Never use Inter for Headings."
+    ]
+  },
+  "layout": {
+    "spacing": "Generous spacing. Use p-6 or p-8 inside cards. gap-6 or gap-8 in dashboard grids.",
+    "dashboard_grid": "Control Room Grid: grid-cols-1 md:grid-cols-3 lg:grid-cols-4 with gap-4 or gap-6. Make charts span col-span-2 or col-span-3.",
+    "alignment": "Left-align dense text and cards. Use optical alignment for icons + text.",
+    "cards": "Neumorphism avoided. Use Flat Solid Surfaces: bg-[#141414], border border-[#262626], rounded-md (max 8px radius for Notion feel), no soft shadows. For active states, use 2px inner glow or 1px solid stroke of primary color."
+  },
+  "components": {
+    "chat": {
+      "style": "Clean like ChatGPT/Notion. No speech bubble tails. Use clear separation between AI and User. AI message uses bg-[#141414] with 1px border. User message is transparent. Use clean Avatar icons.",
+      "avatar_ai": "Use glowing neon edge avatar or solid geometric icon.",
+      "avatar_user": "Simple minimal circle."
+    },
+    "progress_cards": {
+      "style": "Minimal metric cards. Big bold numbers (Barlow Condensed), small uppercase labels (text-xs tracking-widest text-[#A3A3A3]). Include a simple sparkline chart or progress bar (h-1)."
+    },
+    "charts": {
+      "library": "Recharts or Shadcn Charts",
+      "style": "Line/Bar charts. Pure black/dark gray backgrounds. Lines should be primary (#007AFF) or pure white with subtle drop-shadow for neon glow. Hide grid lines or make them extremely faint (stroke opacity 0.1)."
+    },
+    "buttons": {
+      "primary": "Solid #007AFF bg, white text, sharp or slightly rounded corners (rounded-md), hover opacity 90%.",
+      "secondary": "Transparent bg, 1px border #262626, white text, hover:bg-[#1F1F1F]."
+    },
+    "navigation": {
+      "header": "Sticky top, backdrop-blur-xl, bg-[#0A0A0A]/80, 1px bottom border #262626.",
+      "tabs": "Use Shadcn tabs for switching between Chat, Dashboard, and Profile. Customize to look like segmented controls with sharp edges."
+    }
+  },
+  "motion": {
+    "interactions": "Hover states on all interactive elements (buttons, cards). Use subtle -translate-y-[2px] on cards.",
+    "transitions": "Fast, precise, athletic transitions. transition-all duration-200 ease-in-out.",
+    "loading": "Use simple skeleton loaders (pulse) in dark gray #1F1F1F."
+  },
+  "media": {
+    "images": [
+      {
+        "category": "hero_background",
+        "url": "https://static.prod-images.emergentagent.com/jobs/d4ebad5c-9a60-465a-ba69-bdf09b8167c1/images/f7cf4f8fa09f44c3caf6339b7b045b02a68fe7b83f93777fe5cd2786ace09e7e.png",
+        "description": "Abstract minimal dark background with subtle neon grid."
+      },
+      {
+        "category": "ai_avatar",
+        "url": "https://static.prod-images.emergentagent.com/jobs/d4ebad5c-9a60-465a-ba69-bdf09b8167c1/images/dd8d196497ee83b71f2247f34e04e43125057144edc306b579f3cd48ab57b6eb.png",
+        "description": "Modern sleek futuristic AI chatbot avatar icon."
+      },
+      {
+        "category": "workout_inspiration_1",
+        "url": "https://images.unsplash.com/photo-1561570121-c8219daec12b?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxODF8MHwxfHNlYXJjaHwxfHxneW0lMjB3b3Jrb3V0JTIwZGFya3xlbnwwfHx8fDE3NzcwNDM1MDN8MA&ixlib=rb-4.1.0&q=85",
+        "description": "Dark atmospheric gym workout."
+      },
+      {
+        "category": "workout_inspiration_2",
+        "url": "https://images.pexels.com/photos/30672399/pexels-photo-30672399.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "description": "Muscular man exercising in gym, focusing on strength training."
+      }
+    ],
+    "icons": "lucide-react. Use thin stroke width (1.5) to match Notion's clean aesthetic."
+  },
+  "accessibility": {
+    "contrast": "Ensure text meets APCA/WCAG standards on dark backgrounds.",
+    "testing": "All interactive elements MUST include a 'data-testid' attribute (e.g., data-testid='chat-submit-button')."
+  },
+  "instructions_to_main_agent": [
+    "Build a Next.js (or React) dashboard with a layout containing a sidebar or top nav.",
+    "Implement 3 primary sections: AI Chat Interface, Dashboard (Metrics/Charts), and Profile.",
+    "The AI Chat must support 3 distinct personas: Nutritionist, Trainer, and Motivator. Visually indicate the active mode (perhaps with a small colored badge or border).",
+    "Use Shadcn UI for standard components but strip out the shadows and large border-radii. Set --radius to 0.3rem.",
+    "The dashboard must display dummy or real user metrics (Height, Weight, Goal) and feature simple charts for weight/workout evolution.",
+    "Strictly follow the color hex codes provided. Do NOT use default Tailwind grays like slate or zinc; use the specific #0A0A0A and #141414.",
+    "Include 'data-testid' on all buttons, links, and forms."
+  ]
+}
