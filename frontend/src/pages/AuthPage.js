@@ -69,11 +69,11 @@ const AuthPage = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-[#0B0F14] relative overflow-hidden">
+    <div className="min-h-[100dvh] flex items-center justify-center p-4 bg-[#0B0F14] relative overflow-hidden">
       {/* Background effects */}
-      <div className="absolute inset-0 opacity-30">
-        <div className="absolute top-20 left-10 w-72 h-72 bg-green-500/20 rounded-full blur-3xl"></div>
-        <div className="absolute bottom-20 right-10 w-96 h-96 bg-blue-500/20 rounded-full blur-3xl"></div>
+      <div className="absolute inset-0 opacity-20 md:opacity-30">
+        <div className="absolute top-10 md:top-20 left-5 md:left-10 w-48 h-48 md:w-72 md:h-72 bg-green-500/20 rounded-full blur-3xl"></div>
+        <div className="absolute bottom-10 md:bottom-20 right-5 md:right-10 w-64 h-64 md:w-96 md:h-96 bg-blue-500/20 rounded-full blur-3xl"></div>
       </div>
 
       <motion.div
@@ -82,7 +82,7 @@ const AuthPage = () => {
         transition={{ duration: 0.5 }}
         className="w-full max-w-md relative z-10"
       >
-        <div className="text-center mb-8">
+        <div className="text-center mb-6 md:mb-8">
           <motion.div
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
@@ -90,17 +90,17 @@ const AuthPage = () => {
             className="flex items-center justify-center mb-4"
           >
             <div className="relative">
-              <div className="w-20 h-20 bg-gradient-to-br from-green-500 to-emerald-600 rounded-2xl flex items-center justify-center glow-green rotate-6">
-                <Dumbbell className="w-10 h-10 text-white" strokeWidth={2} />
+              <div className="w-16 h-16 md:w-20 md:h-20 bg-gradient-to-br from-green-500 to-emerald-600 rounded-2xl flex items-center justify-center glow-green rotate-6">
+                <Dumbbell className="w-8 h-8 md:w-10 md:h-10 text-white" strokeWidth={2} />
               </div>
-              <Sparkles className="absolute -top-2 -right-2 w-6 h-6 text-yellow-400" />
+              <Sparkles className="absolute -top-1 md:-top-2 -right-1 md:-right-2 w-5 h-5 md:w-6 md:h-6 text-yellow-400" />
             </div>
           </motion.div>
           <motion.h1
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.3 }}
-            className="text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-green-400 via-emerald-500 to-green-600 font-poppins mb-2"
+            className="text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-green-400 via-emerald-500 to-green-600 font-poppins mb-2"
           >
             fitgoldAI
           </motion.h1>
@@ -108,13 +108,13 @@ const AuthPage = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.4 }}
-            className="text-gray-400 text-sm font-inter"
+            className="text-gray-400 text-xs md:text-sm font-inter"
           >
             Seu assistente inteligente de saúde
           </motion.p>
         </div>
 
-        <div className="glass-card rounded-2xl p-6 backdrop-blur-xl">
+        <div className="glass-card rounded-2xl p-4 md:p-6 backdrop-blur-xl">
           <div className="flex gap-2 mb-6">
             <Button
               data-testid="login-tab-button"

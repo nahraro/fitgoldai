@@ -70,13 +70,13 @@ const DashboardPage = () => {
   }
 
   return (
-    <div className="container mx-auto px-4 py-8" data-testid="dashboard-page">
-      <h2 className="text-3xl font-black uppercase tracking-tight text-white font-barlow mb-6">
+    <div className="w-full max-w-7xl mx-auto" data-testid="dashboard-page">
+      <h2 className="text-2xl md:text-3xl font-black uppercase tracking-tight text-white font-poppins mb-4 md:mb-6">
         Seu Progresso
       </h2>
 
       {/* Metrics Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-6 md:mb-8">
         <Card className="bg-[#141414] border-[#262626]" data-testid="peso-atual-card">
           <CardHeader className="pb-3">
             <div className="flex items-center justify-between">
@@ -87,7 +87,7 @@ const DashboardPage = () => {
             </div>
           </CardHeader>
           <CardContent>
-            <p className="text-4xl font-black text-white font-barlow">{profile?.peso} <span className="text-xl">kg</span></p>
+            <p className="text-3xl md:text-4xl font-black text-white font-poppins">{profile?.peso} <span className="text-lg md:text-xl">kg</span></p>
           </CardContent>
         </Card>
 
@@ -101,7 +101,7 @@ const DashboardPage = () => {
             </div>
           </CardHeader>
           <CardContent>
-            <p className="text-4xl font-black text-white font-barlow">{calcularIMC()}</p>
+            <p className="text-3xl md:text-4xl font-black text-white font-poppins">{calcularIMC()}</p>
           </CardContent>
         </Card>
 
@@ -115,7 +115,7 @@ const DashboardPage = () => {
             </div>
           </CardHeader>
           <CardContent>
-            <p className="text-4xl font-black text-white font-barlow">{calcularPesoIdeal()} <span className="text-xl">kg</span></p>
+            <p className="text-3xl md:text-4xl font-black text-white font-poppins">{calcularPesoIdeal()} <span className="text-lg md:text-xl">kg</span></p>
           </CardContent>
         </Card>
 
