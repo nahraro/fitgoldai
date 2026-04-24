@@ -105,7 +105,7 @@ export default function ChatSidebar({
                       data-testid={`chat-delete-${chat.id}`}
                       onClick={(e) => handleDelete(e, chat.id)}
                       disabled={deletingId === chat.id}
-                      className="opacity-0 group-hover:opacity-100 p-1 text-gray-500 hover:text-red-400 transition-all disabled:opacity-30"
+                      className="opacity-40 group-hover:opacity-100 p-1 text-gray-500 hover:text-red-400 transition-all disabled:opacity-30"
                       aria-label="Apagar conversa"
                     >
                       <Trash2 className="w-3.5 h-3.5" strokeWidth={1.8} />

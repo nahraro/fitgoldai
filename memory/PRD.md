@@ -67,6 +67,18 @@ Aplicativo premium de saúde, nutrição e treino físico com assistente de IA a
 - ✅ Testing agent validou: **25+30 trocas rápidas Dashboard↔Chat↔Perfil = 0 erros removeChild, 0 erros `<Text>`, 0 erros no console**
 - ✅ Todos os 3 modos de chat funcionando, perfil salva, fresh-start OK
 
+### Feb 24, 2026 — Sistema de Conversas Persistentes (SaaS ChatGPT-style)
+- ✅ **Backend**: novas collections `chats` + `chat_messages` com `chat_id`
+- ✅ **Endpoints**: POST /api/chats, GET /api/chats, GET /api/chats/{id}/messages, PATCH /api/chats/{id}, DELETE /api/chats/{id} (cascade)
+- ✅ **POST /api/chat** atualizado: aceita `chat_id` opcional, cria chat com título auto-gerado se ausente
+- ✅ **Ownership**: usuário só acessa próprios chats (404 em cross-user)
+- ✅ **Frontend**: ChatPage reescrito com layout 2 colunas (sidebar + main)
+- ✅ **ChatSidebar**: lista de conversas, "Novo chat", apagar, highlight ativa, mobile drawer
+- ✅ **ModeSelectorPill**: dropdown estilo Gemini integrado ao input — troca de modo NÃO apaga mensagens
+- ✅ **Input**: textarea auto-expansível, Enter envia, Shift+Enter nova linha, indicador de digitação
+- ✅ **Prompts humanizados**: tom natural ("Bora", "Seguinte", "Faz o seguinte", "Olha só"); usa só primeiro nome no máximo 1x; sem nome completo; sem títulos markdown
+- ✅ **Testing agent**: Backend 12/12 pytest green, Frontend 95% (nav entre abas, envio de msg, troca de modo preservando mensagens, recarga ao selecionar chat, mobile drawer)
+
 ### Histórico anterior
 - ✅ Dashboard: cálculos corretos de IMC, Peso Ideal (IMC 21.7), Variação
 - ✅ Fresh Start implementado (localStorage.clear em mount, sessionStorage para token)
