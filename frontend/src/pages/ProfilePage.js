@@ -10,7 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from 'sonner';
 import { User, Save } from 'lucide-react';
 
-const ProfilePage = () => {
+const ProfilePage = ({ onProfileUpdate }) => {
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -68,6 +68,7 @@ const ProfilePage = () => {
       await axios.put(`${API}/profile`, payload);
       toast.success('Perfil atualizado com sucesso!');
       loadProfile();
+      if (onProfileUpdate) onProfileUpdate();
     } catch (error) {
       toast.error('Erro ao atualizar perfil', { duration: 3000 });
     } finally {

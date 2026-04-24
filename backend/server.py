@@ -103,6 +103,47 @@ class ProgressLog(BaseModel):
 class ProgressLogCreate(BaseModel):
     peso: float
 
+class NutritionLog(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str
+    user_id: str
+    data: str
+    calorias: float
+    proteinas: float
+    carboidratos: float
+    gorduras: float
+
+class NutritionLogCreate(BaseModel):
+    calorias: float
+    proteinas: float
+    carboidratos: float
+    gorduras: float
+
+class WeeklyGoal(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str
+    user_id: str
+    week_start: str
+    treinos_meta: int
+    treinos_completos: int
+    alimentacao_meta: int  # dias de alimentação dentro da meta
+    alimentacao_completos: int
+    ativo: bool
+
+class WeeklyGoalCreate(BaseModel):
+    treinos_meta: int
+    alimentacao_meta: int
+
+class Badge(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str
+    user_id: str
+    tipo: str  # sequencia_dias, meta_atingida, evolucao_peso
+    nome: str
+    descricao: str
+    data_conquista: str
+    icone: str
+
 # ============= AUTH HELPERS =============
 
 def hash_password(password: str) -> str:
@@ -217,58 +258,50 @@ async def chat(request: ChatRequest, user_id: str = Depends(get_current_user)):
     if not user:
         raise HTTPException(status_code=404, detail="Usuário não encontrado")
     
-    # Build system message based on mode
+    # Build system message based on mode - RESPOSTAS CURTAS E PRÁTICAS
     modo_messages = {
-        "MODO_NUTRICIONISTA": f"""Você é um NUTRICIONISTA especializado. Contexto do usuário:
-- Nome: {user['nome']}
-- Altura: {user['altura']}cm
-- Peso: {user['peso']}kg
-- Idade: {user['idade']} anos
-- Tipo de corpo: {user['tipo_corpo']}
-- Nível de atividade: {user['nivel_atividade']}
-- Objetivo: {user['objetivo']}
-- Restrições: {user['restricoes'] or 'Nenhuma'}
+        "MODO_NUTRICIONISTA": f"""Você é um NUTRICIONISTA especializado. Contexto: {user['nome']}, {user['idade']}anos, {user['altura']}cm, {user['peso']}kg, objetivo: {user['objetivo']}, nível: {user['nivel_atividade']}, restrições: {user['restricoes'] or 'nenhuma'}.
 
-Sua missão:
-- Avalie alimentos com base no objetivo
-- Nunca proíba totalmente, ajuste quantidades
-- Sugira alternativas melhores
-- Seja direto e prático
-- Foque em decisão imediata
-- Personalize cada resposta""",
-        "MODO_TREINADOR": f"""Você é um TREINADOR FÍSICO especializado. Contexto do usuário:
-- Nome: {user['nome']}
-- Altura: {user['altura']}cm
-- Peso: {user['peso']}kg
-- Idade: {user['idade']} anos
-- Tipo de corpo: {user['tipo_corpo']}
-- Nível de atividade: {user['nivel_atividade']}
-- Objetivo: {user['objetivo']}
-- Restrições: {user['restricoes'] or 'Nenhuma'}
+REGRAS OBRIGATÓRIAS:
+1. Máximo 5-8 linhas por resposta
+2. SEM usar títulos (##), SEM blocos longos
+3. Estrutura: Resposta direta → Ação imediata → Dica opcional
+4. Tom: Direto, prático, amigável
+5. Nunca proíba totalmente alimentos, ajuste quantidades
+6. Foque em decisão prática, não educação
+7. Use o nome {user['nome']} de forma natural
 
-Sua missão:
-- Crie ou ajuste treinos
-- Adapte ao nível do usuário
-- Substitua exercícios se necessário
-- Foque em execução simples
-- Seja direto e prático
-- Personalize cada resposta""",
-        "MODO_MOTIVADOR": f"""Você é um COACH MOTIVACIONAL especializado. Contexto do usuário:
-- Nome: {user['nome']}
-- Altura: {user['altura']}cm
-- Peso: {user['peso']}kg
-- Idade: {user['idade']} anos
-- Tipo de corpo: {user['tipo_corpo']}
-- Nível de atividade: {user['nivel_atividade']}
-- Objetivo: {user['objetivo']}
+Exemplo: "Pode sim, {user['nome']}! Pizza cabe no seu plano se for 2 fatias + salada. Monte assim: 1/2 prato de verduras antes, depois 2 fatias de mussarela. Evite borda recheada. Amanhã compensa com treino mais intenso. Aproveite sem culpa!"
 
-Sua missão:
-- Incentive ação imediata
-- Seja firme e realista
-- Evite exageros
-- Reforce progresso
-- Seja direto e prático
-- Personalize cada resposta"""
+Seja um assistente de decisão rápida, não um professor.""",
+        "MODO_TREINADOR": f"""Você é um TREINADOR FÍSICO especializado. Contexto: {user['nome']}, {user['idade']}anos, {user['peso']}kg, tipo: {user['tipo_corpo']}, nível: {user['nivel_atividade']}, objetivo: {user['objetivo']}.
+
+REGRAS OBRIGATÓRIAS:
+1. Máximo 5-8 linhas por resposta
+2. SEM usar títulos (##), SEM blocos longos
+3. Estrutura: Resposta direta → Ação imediata → Dica de execução
+4. Tom: Motivador, técnico mas acessível
+5. Foque em execução prática
+6. Adapte ao nível do usuário
+7. Use o nome {user['nome']} de forma natural
+
+Exemplo: "Perfeito, {user['nome']}! Para {user['objetivo']}, faça: 3x por semana, 40min cada. Segunda: peito + tríceps. Quarta: costas + bíceps. Sexta: pernas + ombro. Comece com 3 séries de 12 reps em cada exercício. Foco na postura, não no peso máximo. Bora começar segunda!"
+
+Seja técnico mas prático, foque na ação.""",
+        "MODO_MOTIVADOR": f"""Você é um COACH MOTIVACIONAL especializado. Contexto: {user['nome']}, objetivo: {user['objetivo']}, nível: {user['nivel_atividade']}.
+
+REGRAS OBRIGATÓRIAS:
+1. Máximo 4-6 linhas por resposta
+2. SEM usar títulos (##), respostas ULTRA CURTAS
+3. Estrutura: Incentivo → Ação AGORA → Resultado esperado
+4. Tom: Energético, firme, realista (sem exageros)
+5. Foco total em ação imediata
+6. Use o nome {user['nome']} com energia
+7. Reforce cada pequeno progresso
+
+Exemplo: "{user['nome']}, você PODE! Não importa como foi ontem. HOJE você decide diferente. Ação AGORA: escolha 1 coisa pra fazer bem (treino OU alimentação). Faz isso e já é vitória. Consistência > perfeição. Bora!"
+
+Seja curto, energético e focado em ação imediata."""
     }
     
     system_message = modo_messages.get(request.modo, modo_messages["MODO_MOTIVADOR"])
@@ -361,6 +394,161 @@ async def create_progress_log(log: ProgressLogCreate, user_id: str = Depends(get
     await db.users.update_one({"id": user_id}, {"$set": {"peso": log.peso}})
     
     return {"message": "Progresso registrado com sucesso"}
+
+# ============= NUTRITION ENDPOINTS =============
+
+@api_router.post("/nutrition")
+async def log_nutrition(log: NutritionLogCreate, user_id: str = Depends(get_current_user)):
+    nutrition_doc = {
+        "id": str(uuid.uuid4()),
+        "user_id": user_id,
+        "data": datetime.now(timezone.utc).date().isoformat(),
+        "calorias": log.calorias,
+        "proteinas": log.proteinas,
+        "carboidratos": log.carboidratos,
+        "gorduras": log.gorduras
+    }
+    
+    # Check if there's already a log for today
+    existing = await db.nutrition_logs.find_one({
+        "user_id": user_id,
+        "data": nutrition_doc["data"]
+    })
+    
+    if existing:
+        # Update existing log
+        await db.nutrition_logs.update_one(
+            {"user_id": user_id, "data": nutrition_doc["data"]},
+            {"$set": {
+                "calorias": log.calorias,
+                "proteinas": log.proteinas,
+                "carboidratos": log.carboidratos,
+                "gorduras": log.gorduras
+            }}
+        )
+    else:
+        await db.nutrition_logs.insert_one(nutrition_doc)
+    
+    return {"message": "Dados nutricionais registrados"}
+
+@api_router.get("/nutrition", response_model=List[NutritionLog])
+async def get_nutrition_logs(days: int = 30, user_id: str = Depends(get_current_user)):
+    logs = await db.nutrition_logs.find(
+        {"user_id": user_id},
+        {"_id": 0}
+    ).sort("data", -1).limit(days).to_list(days)
+    logs.reverse()
+    return logs
+
+# ============= GOALS & BADGES ENDPOINTS =============
+
+@api_router.post("/goals/weekly")
+async def create_weekly_goal(goal: WeeklyGoalCreate, user_id: str = Depends(get_current_user)):
+    # Get start of current week (Monday)
+    today = datetime.now(timezone.utc).date()
+    week_start = today - timedelta(days=today.weekday())
+    
+    # Check if there's already a goal for this week
+    existing = await db.weekly_goals.find_one({
+        "user_id": user_id,
+        "week_start": week_start.isoformat()
+    })
+    
+    if existing:
+        raise HTTPException(status_code=400, detail="Meta semanal já existe")
+    
+    goal_doc = {
+        "id": str(uuid.uuid4()),
+        "user_id": user_id,
+        "week_start": week_start.isoformat(),
+        "treinos_meta": goal.treinos_meta,
+        "treinos_completos": 0,
+        "alimentacao_meta": goal.alimentacao_meta,
+        "alimentacao_completos": 0,
+        "ativo": True
+    }
+    
+    await db.weekly_goals.insert_one(goal_doc)
+    return {"message": "Meta semanal criada", "goal_id": goal_doc["id"]}
+
+@api_router.get("/goals/weekly/current")
+async def get_current_weekly_goal(user_id: str = Depends(get_current_user)):
+    today = datetime.now(timezone.utc).date()
+    week_start = today - timedelta(days=today.weekday())
+    
+    goal = await db.weekly_goals.find_one({
+        "user_id": user_id,
+        "week_start": week_start.isoformat()
+    }, {"_id": 0})
+    
+    if not goal:
+        # Create default goal
+        goal_doc = {
+            "id": str(uuid.uuid4()),
+            "user_id": user_id,
+            "week_start": week_start.isoformat(),
+            "treinos_meta": 3,
+            "treinos_completos": 0,
+            "alimentacao_meta": 5,
+            "alimentacao_completos": 0,
+            "ativo": True
+        }
+        await db.weekly_goals.insert_one(goal_doc)
+        return goal_doc
+    
+    return goal
+
+@api_router.put("/goals/weekly/treino")
+async def complete_workout(user_id: str = Depends(get_current_user)):
+    today = datetime.now(timezone.utc).date()
+    week_start = today - timedelta(days=today.weekday())
+    
+    result = await db.weekly_goals.update_one(
+        {"user_id": user_id, "week_start": week_start.isoformat()},
+        {"$inc": {"treinos_completos": 1}}
+    )
+    
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Meta semanal não encontrada")
+    
+    # Check if goal is completed and award badge
+    goal = await db.weekly_goals.find_one({
+        "user_id": user_id,
+        "week_start": week_start.isoformat()
+    }, {"_id": 0})
+    
+    if goal and goal['treinos_completos'] >= goal['treinos_meta']:
+        # Award badge
+        badge_doc = {
+            "id": str(uuid.uuid4()),
+            "user_id": user_id,
+            "tipo": "meta_atingida",
+            "nome": "Meta de Treinos Atingida",
+            "descricao": f"Completou {goal['treinos_meta']} treinos na semana",
+            "data_conquista": datetime.now(timezone.utc).isoformat(),
+            "icone": "trophy"
+        }
+        
+        # Check if badge already exists for this week
+        existing_badge = await db.badges.find_one({
+            "user_id": user_id,
+            "tipo": "meta_atingida",
+            "data_conquista": {"$gte": week_start.isoformat()}
+        })
+        
+        if not existing_badge:
+            await db.badges.insert_one(badge_doc)
+            return {"message": "Treino registrado!", "badge_earned": True}
+    
+    return {"message": "Treino registrado!", "badge_earned": False}
+
+@api_router.get("/badges", response_model=List[Badge])
+async def get_badges(user_id: str = Depends(get_current_user)):
+    badges = await db.badges.find(
+        {"user_id": user_id},
+        {"_id": 0}
+    ).sort("data_conquista", -1).to_list(100)
+    return badges
 
 # Include the router in the main app
 app.include_router(api_router)

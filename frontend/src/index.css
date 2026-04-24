@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Poppins:wght@400;500;600;700;800;900&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -6,39 +6,35 @@
 
 body {
     margin: 0;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen",
-        "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue",
-        sans-serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
 }
 
 code {
-    font-family: 'JetBrains Mono', source-code-pro, Menlo, Monaco, Consolas, "Courier New", monospace;
+    font-family: 'Fira Code', 'JetBrains Mono', monospace;
 }
 
 @layer base {
     :root {
-        --background: 240 10% 3.9%;
+        --background: 214 27% 7%;
         --foreground: 0 0% 100%;
-        --card: 240 6% 8%;
+        --card: 215 25% 10%;
         --card-foreground: 0 0% 100%;
-        --popover: 240 6% 8%;
+        --popover: 215 25% 10%;
         --popover-foreground: 0 0% 100%;
-        --primary: 211 100% 50%;
-        --primary-foreground: 0 0% 100%;
-        --secondary: 240 4% 12%;
+        --primary: 142 76% 56%;
+        --primary-foreground: 0 0% 0%;
+        --secondary: 217 91% 60%;
         --secondary-foreground: 0 0% 100%;
-        --muted: 240 4% 15%;
-        --muted-foreground: 0 0% 64%;
-        --accent: 4 90% 58%;
+        --accent: 271 81% 56%;
         --accent-foreground: 0 0% 100%;
         --destructive: 0 84.2% 60.2%;
         --destructive-foreground: 0 0% 100%;
-        --border: 240 6% 15%;
-        --input: 240 6% 15%;
-        --ring: 211 100% 50%;
-        --radius: 0.3rem;
+        --border: 215 20% 20%;
+        --input: 215 20% 20%;
+        --ring: 142 76% 56%;
+        --radius: 0.5rem;
     }
 }
 
@@ -47,46 +43,116 @@ code {
         @apply border-border;
     }
     body {
-        @apply bg-[#0A0A0A] text-foreground;
+        @apply bg-[#0B0F14] text-foreground;
     }
 }
 
-/* Custom scrollbar */
+/* Custom scrollbar - neon style */
 ::-webkit-scrollbar {
-    width: 8px;
+    width: 10px;
+    height: 10px;
 }
 
 ::-webkit-scrollbar-track {
-    background: #0A0A0A;
+    background: #0B0F14;
 }
 
 ::-webkit-scrollbar-thumb {
-    background: #262626;
-    border-radius: 4px;
+    background: linear-gradient(135deg, #22c55e, #3b82f6);
+    border-radius: 10px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background: #007AFF;
+    background: linear-gradient(135deg, #16a34a, #2563eb);
 }
 
 /* Typography utilities */
-.font-barlow {
-    font-family: 'Barlow Condensed', sans-serif;
+.font-poppins {
+    font-family: 'Poppins', sans-serif;
 }
 
 .font-inter {
     font-family: 'Inter', sans-serif;
 }
 
-.font-mono {
-    font-family: 'JetBrains Mono', monospace;
+/* Neon glow effects */
+.glow-green {
+    box-shadow: 0 0 20px rgba(34, 197, 94, 0.5),
+                0 0 40px rgba(34, 197, 94, 0.3);
+}
+
+.glow-blue {
+    box-shadow: 0 0 20px rgba(59, 130, 246, 0.5),
+                0 0 40px rgba(59, 130, 246, 0.3);
+}
+
+.glow-purple {
+    box-shadow: 0 0 20px rgba(168, 85, 247, 0.5),
+                0 0 40px rgba(168, 85, 247, 0.3);
+}
+
+.text-glow-green {
+    text-shadow: 0 0 10px rgba(34, 197, 94, 0.7),
+                 0 0 20px rgba(34, 197, 94, 0.5);
+}
+
+.text-glow-blue {
+    text-shadow: 0 0 10px rgba(59, 130, 246, 0.7),
+                 0 0 20px rgba(59, 130, 246, 0.5);
+}
+
+.text-glow-purple {
+    text-shadow: 0 0 10px rgba(168, 85, 247, 0.7),
+                 0 0 20px rgba(168, 85, 247, 0.5);
+}
+
+/* Gradient backgrounds */
+.bg-gradient-green {
+    background: linear-gradient(135deg, #10b981 0%, #34d399 100%);
+}
+
+.bg-gradient-blue {
+    background: linear-gradient(135deg, #3b82f6 0%, #60a5fa 100%);
+}
+
+.bg-gradient-purple {
+    background: linear-gradient(135deg, #a855f7 0%, #c084fc 100%);
+}
+
+/* Card with glassmorphism */
+.glass-card {
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 /* Animations */
-@keyframes slideUp {
+@keyframes slideInFromRight {
     from {
         opacity: 0;
-        transform: translateY(10px);
+        transform: translateX(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes slideInFromLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes slideInFromBottom {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
     }
     to {
         opacity: 1;
@@ -94,6 +160,65 @@ code {
     }
 }
 
-.animate-slide-up {
-    animation: slideUp 0.3s ease-out;
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes pulse-glow {
+    0%, 100% {
+        box-shadow: 0 0 20px rgba(34, 197, 94, 0.5);
+    }
+    50% {
+        box-shadow: 0 0 30px rgba(34, 197, 94, 0.8);
+    }
+}
+
+.animate-slide-right {
+    animation: slideInFromRight 0.3s ease-out;
+}
+
+.animate-slide-left {
+    animation: slideInFromLeft 0.3s ease-out;
+}
+
+.animate-slide-bottom {
+    animation: slideInFromBottom 0.3s ease-out;
+}
+
+.animate-fade-in {
+    animation: fadeIn 0.3s ease-out;
+}
+
+.animate-pulse-glow {
+    animation: pulse-glow 2s ease-in-out infinite;
+}
+
+/* Hover effects */
+.hover-lift {
+    transition: transform 0.2s ease-out, box-shadow 0.2s ease-out;
+}
+
+.hover-lift:hover {
+    transform: translateY(-2px);
+}
+
+/* Mode colors */
+.mode-nutricionista {
+    --mode-color: #22c55e;
+    --mode-glow: rgba(34, 197, 94, 0.5);
+}
+
+.mode-treinador {
+    --mode-color: #3b82f6;
+    --mode-glow: rgba(59, 130, 246, 0.5);
+}
+
+.mode-motivador {
+    --mode-color: #a855f7;
+    --mode-glow: rgba(168, 85, 247, 0.5);
 }

@@ -2,13 +2,14 @@ import React, { useState } from 'react';
 import { useContext } from 'react';
 import { AuthContext, API } from '@/App';
 import axios from 'axios';
+import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from 'sonner';
-import { Dumbbell } from 'lucide-react';
+import { Dumbbell, Sparkles } from 'lucide-react';
 
 const AuthPage = () => {
   const { login } = useContext(AuthContext);
@@ -68,35 +69,72 @@ const AuthPage = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-[#0A0A0A]">
-      <div className="w-full max-w-md">
+    <div className="min-h-screen flex items-center justify-center p-4 bg-[#0B0F14] relative overflow-hidden">
+      {/* Background effects */}
+      <div className="absolute inset-0 opacity-30">
+        <div className="absolute top-20 left-10 w-72 h-72 bg-green-500/20 rounded-full blur-3xl"></div>
+        <div className="absolute bottom-20 right-10 w-96 h-96 bg-blue-500/20 rounded-full blur-3xl"></div>
+      </div>
+
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5 }}
+        className="w-full max-w-md relative z-10"
+      >
         <div className="text-center mb-8">
-          <div className="flex items-center justify-center mb-4">
-            <div className="w-16 h-16 bg-[#007AFF] rounded-full flex items-center justify-center">
-              <Dumbbell className="w-8 h-8 text-white" strokeWidth={1.5} />
+          <motion.div
+            initial={{ scale: 0 }}
+            animate={{ scale: 1 }}
+            transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
+            className="flex items-center justify-center mb-4"
+          >
+            <div className="relative">
+              <div className="w-20 h-20 bg-gradient-to-br from-green-500 to-emerald-600 rounded-2xl flex items-center justify-center glow-green rotate-6">
+                <Dumbbell className="w-10 h-10 text-white" strokeWidth={2} />
+              </div>
+              <Sparkles className="absolute -top-2 -right-2 w-6 h-6 text-yellow-400" />
             </div>
-          </div>
-          <h1 className="text-4xl font-black uppercase tracking-tight text-white font-barlow mb-2">
-            FIT AI COACH
-          </h1>
-          <p className="text-[#A3A3A3] text-sm font-inter">
-            Seu treinador pessoal inteligente
-          </p>
+          </motion.div>
+          <motion.h1
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.3 }}
+            className="text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-green-400 via-emerald-500 to-green-600 font-poppins mb-2"
+          >
+            fitgoldAI
+          </motion.h1>
+          <motion.p
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.4 }}
+            className="text-gray-400 text-sm font-inter"
+          >
+            Seu assistente inteligente de saúde
+          </motion.p>
         </div>
 
-        <div className="bg-[#141414] border border-[#262626] rounded-md p-6">
+        <div className="glass-card rounded-2xl p-6 backdrop-blur-xl">
           <div className="flex gap-2 mb-6">
             <Button
               data-testid="login-tab-button"
               onClick={() => setIsLogin(true)}
-              className={`flex-1 ${isLogin ? 'bg-[#007AFF] text-white' : 'bg-transparent text-[#A3A3A3] border border-[#262626]'}`}
+              className={`flex-1 transition-all duration-200 ${
+                isLogin
+                  ? 'bg-gradient-to-r from-green-500 to-emerald-600 text-white glow-green'
+                  : 'bg-white/5 text-gray-400 hover:bg-white/10'
+              }`}
             >
               Login
             </Button>
             <Button
               data-testid="register-tab-button"
               onClick={() => setIsLogin(false)}
-              className={`flex-1 ${!isLogin ? 'bg-[#007AFF] text-white' : 'bg-transparent text-[#A3A3A3] border border-[#262626]'}`}
+              className={`flex-1 transition-all duration-200 ${
+                !isLogin
+                  ? 'bg-gradient-to-r from-green-500 to-emerald-600 text-white glow-green'
+                  : 'bg-white/5 text-gray-400 hover:bg-white/10'
+              }`}
             >
               Cadastro
             </Button>
@@ -112,7 +150,7 @@ const AuthPage = () => {
                   data-testid="login-email-input"
                   value={loginData.email}
                   onChange={(e) => setLoginData({ ...loginData, email: e.target.value })}
-                  className="bg-[#0A0A0A] border-[#262626] text-white mt-1"
+                  className="bg-white/5 border-white/10 text-white mt-1 focus:border-green-500 focus:ring-green-500"
                   required
                 />
               </div>
@@ -124,14 +162,14 @@ const AuthPage = () => {
                   data-testid="login-password-input"
                   value={loginData.password}
                   onChange={(e) => setLoginData({ ...loginData, password: e.target.value })}
-                  className="bg-[#0A0A0A] border-[#262626] text-white mt-1"
+                  className="bg-white/5 border-white/10 text-white mt-1 focus:border-green-500 focus:ring-green-500"
                   required
                 />
               </div>
               <Button
                 type="submit"
                 data-testid="login-submit-button"
-                className="w-full bg-[#007AFF] hover:bg-[#005BB5] text-white"
+                className="w-full bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-semibold"
                 disabled={loading}
               >
                 {loading ? 'Entrando...' : 'Entrar'}
@@ -147,7 +185,7 @@ const AuthPage = () => {
                     data-testid="register-nome-input"
                     value={registerData.nome}
                     onChange={(e) => setRegisterData({ ...registerData, nome: e.target.value })}
-                    className="bg-[#0A0A0A] border-[#262626] text-white mt-1"
+                    className="bg-white/5 border-white/10 text-white mt-1 focus:border-green-500"
                     required
                   />
                 </div>
@@ -159,7 +197,7 @@ const AuthPage = () => {
                     data-testid="register-email-input"
                     value={registerData.email}
                     onChange={(e) => setRegisterData({ ...registerData, email: e.target.value })}
-                    className="bg-[#0A0A0A] border-[#262626] text-white mt-1"
+                    className="bg-white/5 border-white/10 text-white mt-1 focus:border-green-500"
                     required
                   />
                 </div>
@@ -171,7 +209,7 @@ const AuthPage = () => {
                     data-testid="register-password-input"
                     value={registerData.password}
                     onChange={(e) => setRegisterData({ ...registerData, password: e.target.value })}
-                    className="bg-[#0A0A0A] border-[#262626] text-white mt-1"
+                    className="bg-white/5 border-white/10 text-white mt-1 focus:border-green-500"
                     required
                   />
                 </div>
@@ -183,7 +221,7 @@ const AuthPage = () => {
                     data-testid="register-altura-input"
                     value={registerData.altura}
                     onChange={(e) => setRegisterData({ ...registerData, altura: e.target.value })}
-                    className="bg-[#0A0A0A] border-[#262626] text-white mt-1"
+                    className="bg-white/5 border-white/10 text-white mt-1 focus:border-green-500"
                     required
                   />
                 </div>
@@ -196,7 +234,7 @@ const AuthPage = () => {
                     data-testid="register-peso-input"
                     value={registerData.peso}
                     onChange={(e) => setRegisterData({ ...registerData, peso: e.target.value })}
-                    className="bg-[#0A0A0A] border-[#262626] text-white mt-1"
+                    className="bg-white/5 border-white/10 text-white mt-1 focus:border-green-500"
                     required
                   />
                 </div>
@@ -208,7 +246,7 @@ const AuthPage = () => {
                     data-testid="register-idade-input"
                     value={registerData.idade}
                     onChange={(e) => setRegisterData({ ...registerData, idade: e.target.value })}
-                    className="bg-[#0A0A0A] border-[#262626] text-white mt-1"
+                    className="bg-white/5 border-white/10 text-white mt-1 focus:border-green-500"
                     required
                   />
                 </div>
@@ -219,10 +257,10 @@ const AuthPage = () => {
                     onValueChange={(value) => setRegisterData({ ...registerData, tipo_corpo: value })}
                     required
                   >
-                    <SelectTrigger data-testid="register-tipo-corpo-select" className="bg-[#0A0A0A] border-[#262626] text-white mt-1">
+                    <SelectTrigger data-testid="register-tipo-corpo-select" className="bg-white/5 border-white/10 text-white mt-1">
                       <SelectValue placeholder="Selecione" />
                     </SelectTrigger>
-                    <SelectContent className="bg-[#141414] border-[#262626]">
+                    <SelectContent className="bg-[#1a1f2e] border-white/10">
                       <SelectItem value="ectomorfo">Ectomorfo</SelectItem>
                       <SelectItem value="mesomorfo">Mesomorfo</SelectItem>
                       <SelectItem value="endomorfo">Endomorfo</SelectItem>
@@ -236,10 +274,10 @@ const AuthPage = () => {
                     onValueChange={(value) => setRegisterData({ ...registerData, nivel_atividade: value })}
                     required
                   >
-                    <SelectTrigger data-testid="register-nivel-atividade-select" className="bg-[#0A0A0A] border-[#262626] text-white mt-1">
+                    <SelectTrigger data-testid="register-nivel-atividade-select" className="bg-white/5 border-white/10 text-white mt-1">
                       <SelectValue placeholder="Selecione" />
                     </SelectTrigger>
-                    <SelectContent className="bg-[#141414] border-[#262626]">
+                    <SelectContent className="bg-[#1a1f2e] border-white/10">
                       <SelectItem value="sedentario">Sedentário</SelectItem>
                       <SelectItem value="leve">Leve</SelectItem>
                       <SelectItem value="moderado">Moderado</SelectItem>
@@ -254,10 +292,10 @@ const AuthPage = () => {
                     onValueChange={(value) => setRegisterData({ ...registerData, objetivo: value })}
                     required
                   >
-                    <SelectTrigger data-testid="register-objetivo-select" className="bg-[#0A0A0A] border-[#262626] text-white mt-1">
+                    <SelectTrigger data-testid="register-objetivo-select" className="bg-white/5 border-white/10 text-white mt-1">
                       <SelectValue placeholder="Selecione" />
                     </SelectTrigger>
-                    <SelectContent className="bg-[#141414] border-[#262626]">
+                    <SelectContent className="bg-[#1a1f2e] border-white/10">
                       <SelectItem value="perda_peso">Perda de Peso</SelectItem>
                       <SelectItem value="ganho_massa">Ganho de Massa</SelectItem>
                       <SelectItem value="manutencao">Manutenção</SelectItem>
@@ -271,7 +309,7 @@ const AuthPage = () => {
                     data-testid="register-restricoes-input"
                     value={registerData.restricoes}
                     onChange={(e) => setRegisterData({ ...registerData, restricoes: e.target.value })}
-                    className="bg-[#0A0A0A] border-[#262626] text-white mt-1 h-20"
+                    className="bg-white/5 border-white/10 text-white mt-1 h-20 focus:border-green-500"
                     placeholder="Ex: alergia a lactose, vegetariano..."
                   />
                 </div>
@@ -279,7 +317,7 @@ const AuthPage = () => {
               <Button
                 type="submit"
                 data-testid="register-submit-button"
-                className="w-full bg-[#007AFF] hover:bg-[#005BB5] text-white"
+                className="w-full bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-semibold"
                 disabled={loading}
               >
                 {loading ? 'Cadastrando...' : 'Cadastrar'}
@@ -287,7 +325,7 @@ const AuthPage = () => {
             </form>
           )}
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 };
