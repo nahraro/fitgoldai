@@ -291,12 +291,17 @@ const MainApp = () => {
           </div>
         </header>
 
-        {/* Content Area - Responsive padding */}
-        <div className="flex-1 overflow-y-auto p-4 md:p-6">
-          {activeTab === 'dashboard' && <DashboardPage key="dashboard-page" />}
-          {activeTab === 'chat' && <ChatPage key="chat-page" />}
-          {activeTab === 'profile' && <ProfilePage key="profile-page" onProfileUpdate={loadProfile} />}
-        </div>
+        {/* Content Area - Chat gets full width, others get padding */}
+        {activeTab === 'chat' ? (
+          <div className="flex-1 overflow-hidden">
+            <ChatPage key="chat-page" />
+          </div>
+        ) : (
+          <div className="flex-1 overflow-y-auto p-4 md:p-6">
+            {activeTab === 'dashboard' && <DashboardPage key="dashboard-page" />}
+            {activeTab === 'profile' && <ProfilePage key="profile-page" onProfileUpdate={loadProfile} />}
+          </div>
+        )}
       </main>
     </div>
   );

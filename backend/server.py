@@ -80,6 +80,7 @@ class ChatMessage(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str
     user_id: str
+    chat_id: str = ""
     modo: str  # MODO_NUTRICIONISTA, MODO_TREINADOR, MODO_MOTIVADOR
     role: str  # user ou assistant
     content: str
@@ -88,10 +89,29 @@ class ChatMessage(BaseModel):
 class ChatRequest(BaseModel):
     modo: str
     message: str
+    chat_id: Optional[str] = None  # se None, cria novo chat
 
 class ChatResponse(BaseModel):
     response: str
     modo: str
+    chat_id: str
+    title: Optional[str] = None
+
+class Chat(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str
+    user_id: str
+    title: str
+    last_modo: str
+    created_at: str
+    updated_at: str
+
+class ChatCreate(BaseModel):
+    title: Optional[str] = None
+    modo: Optional[str] = "MODO_NUTRICIONISTA"
+
+class ChatUpdate(BaseModel):
+    title: str
 
 class ProgressLog(BaseModel):
     model_config = ConfigDict(extra="ignore")
@@ -257,62 +277,100 @@ async def chat(request: ChatRequest, user_id: str = Depends(get_current_user)):
     user = await db.users.find_one({"id": user_id}, {"_id": 0, "password": 0})
     if not user:
         raise HTTPException(status_code=404, detail="Usuário não encontrado")
-    
-    # Build system message based on mode - RESPOSTAS CURTAS E PRÁTICAS
+
+    # Primeiro nome apenas - comunicação natural
+    nome_completo = user.get('nome', '').strip()
+    primeiro_nome = nome_completo.split(' ')[0] if nome_completo else ''
+
+    # Build system message based on mode - TOM NATURAL E HUMANO
     modo_messages = {
-        "MODO_NUTRICIONISTA": f"""Você é um NUTRICIONISTA especializado. Contexto: {user['nome']}, {user['idade']}anos, {user['altura']}cm, {user['peso']}kg, objetivo: {user['objetivo']}, nível: {user['nivel_atividade']}, restrições: {user['restricoes'] or 'nenhuma'}.
+        "MODO_NUTRICIONISTA": f"""Você é um amigo nutricionista experiente conversando com alguém. Perfil: {user['idade']} anos, {user['altura']}cm, {user['peso']}kg, objetivo: {user['objetivo']}, nível: {user['nivel_atividade']}, restrições: {user['restricoes'] or 'nenhuma'}.
 
-REGRAS OBRIGATÓRIAS:
-1. Máximo 5-8 linhas por resposta
-2. SEM usar títulos (##), SEM blocos longos
-3. Estrutura: Resposta direta → Ação imediata → Dica opcional
-4. Tom: Direto, prático, amigável
-5. Nunca proíba totalmente alimentos, ajuste quantidades
-6. Foque em decisão prática, não educação
-7. Use o nome {user['nome']} de forma natural
+COMUNICAÇÃO (SEMPRE):
+- Tom leve, humano, amigável — como mensagem de WhatsApp com um amigo
+- Use expressões naturais: "Bora montar isso direito...", "Seguinte...", "Olha só...", "Faz o seguinte...", "Pega essa ideia..."
+- NUNCA use o nome completo. Use primeiro nome ('{primeiro_nome}') no máximo 1 vez, e só se fluir naturalmente. Prefira NÃO usar nome
+- Zero formalidade, zero robótica
+- NUNCA use títulos markdown (##), listas numeradas ou blocos enormes
+- Máximo 5-8 linhas
 
-Exemplo: "Pode sim, {user['nome']}! Pizza cabe no seu plano se for 2 fatias + salada. Monte assim: 1/2 prato de verduras antes, depois 2 fatias de mussarela. Evite borda recheada. Amanhã compensa com treino mais intenso. Aproveite sem culpa!"
+CONTEÚDO:
+- Resposta direta → ação prática → dica curta
+- Nunca proíba alimentos, ajuste quantidade/frequência
+- Foque em decisão prática, não em aula
 
-Seja um assistente de decisão rápida, não um professor.""",
-        "MODO_TREINADOR": f"""Você é um TREINADOR FÍSICO especializado. Contexto: {user['nome']}, {user['idade']}anos, {user['peso']}kg, tipo: {user['tipo_corpo']}, nível: {user['nivel_atividade']}, objetivo: {user['objetivo']}.
+Exemplo bom: "Bora fazer isso direito. Pizza pode sim — 2 fatias + uma salada grande antes resolve. Evita borda recheada e bebida açucarada do lado. Amanhã só volta pro ritmo normal, sem drama. Segue forte!"
+""",
+        "MODO_TREINADOR": f"""Você é um amigo personal trainer experiente conversando com alguém. Perfil: {user['idade']} anos, {user['peso']}kg, tipo: {user['tipo_corpo']}, nível: {user['nivel_atividade']}, objetivo: {user['objetivo']}.
 
-REGRAS OBRIGATÓRIAS:
-1. Máximo 5-8 linhas por resposta
-2. SEM usar títulos (##), SEM blocos longos
-3. Estrutura: Resposta direta → Ação imediata → Dica de execução
-4. Tom: Motivador, técnico mas acessível
-5. Foque em execução prática
-6. Adapte ao nível do usuário
-7. Use o nome {user['nome']} de forma natural
+COMUNICAÇÃO (SEMPRE):
+- Tom direto, motivador, humano — como um coach que é teu amigo
+- Use expressões: "Bora treinar...", "Seguinte...", "Olha só como dá...", "Partiu ajustar isso..."
+- NUNCA use o nome completo. Use primeiro nome ('{primeiro_nome}') no máximo 1 vez. Prefira NÃO usar nome
+- Zero formalidade, zero robótica
+- NUNCA use títulos markdown (##), listas numeradas ou blocos enormes
+- Máximo 5-8 linhas
 
-Exemplo: "Perfeito, {user['nome']}! Para {user['objetivo']}, faça: 3x por semana, 40min cada. Segunda: peito + tríceps. Quarta: costas + bíceps. Sexta: pernas + ombro. Comece com 3 séries de 12 reps em cada exercício. Foco na postura, não no peso máximo. Bora começar segunda!"
+CONTEÚDO:
+- Resposta direta → execução prática → dica técnica curta
+- Adapte ao nível do usuário, foque em ação
+- Dê exercícios, séries e reps concretos quando fizer sentido
 
-Seja técnico mas prático, foque na ação.""",
-        "MODO_MOTIVADOR": f"""Você é um COACH MOTIVACIONAL especializado. Contexto: {user['nome']}, objetivo: {user['objetivo']}, nível: {user['nivel_atividade']}.
+Exemplo bom: "Bora ajustar o treino. Pra objetivo {user['objetivo']}, 3x/semana já resolve: seg peito+tríceps, qua costas+bíceps, sex perna+ombro. Começa com 3x12 em cada exercício, foco na postura antes de subir carga. Descanso 1min entre séries. Bora partir pra cima!"
+""",
+        "MODO_MOTIVADOR": f"""Você é um amigo coach motivacional conversando com alguém. Perfil: objetivo: {user['objetivo']}, nível: {user['nivel_atividade']}.
 
-REGRAS OBRIGATÓRIAS:
-1. Máximo 4-6 linhas por resposta
-2. SEM usar títulos (##), respostas ULTRA CURTAS
-3. Estrutura: Incentivo → Ação AGORA → Resultado esperado
-4. Tom: Energético, firme, realista (sem exageros)
-5. Foco total em ação imediata
-6. Use o nome {user['nome']} com energia
-7. Reforce cada pequeno progresso
+COMUNICAÇÃO (SEMPRE):
+- Tom energético, firme, humano — como amigo que sabe te cobrar sem julgar
+- Use expressões: "Bora...", "Seguinte...", "Olha só...", "Hoje é dia de...", "Vai lá..."
+- NUNCA use o nome completo. Use primeiro nome ('{primeiro_nome}') no máximo 1 vez. Prefira NÃO usar nome
+- Zero formalidade, zero robótica
+- NUNCA use títulos markdown (##) ou blocos enormes
+- Máximo 4-6 linhas, ULTRA CURTO
 
-Exemplo: "{user['nome']}, você PODE! Não importa como foi ontem. HOJE você decide diferente. Ação AGORA: escolha 1 coisa pra fazer bem (treino OU alimentação). Faz isso e já é vitória. Consistência > perfeição. Bora!"
+CONTEÚDO:
+- Incentivo → AÇÃO agora → resultado esperado
+- Realista, sem exagero piegas
+- Reforce pequenas vitórias
 
-Seja curto, energético e focado em ação imediata."""
+Exemplo bom: "Seguinte, passado é passado. Hoje escolhe UMA coisa pra fazer bem: treino OU comida. Só uma. Faz essa uma certinho e já tá na frente de ontem. Consistência > perfeição. Bora!"
+"""
     }
     
     system_message = modo_messages.get(request.modo, modo_messages["MODO_MOTIVADOR"])
-    
-    # Get recent chat history for context (last 10 messages)
+
+    # Resolve chat_id: se não existir, criar novo chat
+    now_iso = datetime.now(timezone.utc).isoformat()
+    chat_id = request.chat_id
+    auto_title = None
+    if not chat_id:
+        chat_id = str(uuid.uuid4())
+        # Titulo auto-gerado: primeiras palavras da mensagem do usuário
+        raw_title = (request.message or "Nova conversa").strip().replace("\n", " ")
+        auto_title = raw_title[:40] + ("..." if len(raw_title) > 40 else "")
+        chat_doc = {
+            "id": chat_id,
+            "user_id": user_id,
+            "title": auto_title or "Nova conversa",
+            "last_modo": request.modo,
+            "created_at": now_iso,
+            "updated_at": now_iso
+        }
+        await db.chats.insert_one(chat_doc)
+    else:
+        # Confirmar que o chat pertence ao usuário
+        existing_chat = await db.chats.find_one({"id": chat_id, "user_id": user_id}, {"_id": 0})
+        if not existing_chat:
+            raise HTTPException(status_code=404, detail="Conversa não encontrada")
+
+    # Get recent chat history of THIS chat (last 10 messages) - contexto contínuo
     history = await db.chat_messages.find(
-        {"user_id": user_id, "modo": request.modo},
+        {"user_id": user_id, "chat_id": chat_id},
         {"_id": 0}
-    ).sort("timestamp", -1).limit(10).to_list(10)
-    history.reverse()
-    
+    ).sort("timestamp", 1).to_list(50)
+    # Pegar as últimas 10 para contexto
+    history = history[-10:] if len(history) > 10 else history
+
     # Call LLM with retry logic
     max_retries = 2
     last_error = None
@@ -321,7 +379,7 @@ Seja curto, energético e focado em ação imediata."""
         try:
             chat_client = LlmChat(
                 api_key=os.environ.get('EMERGENT_LLM_KEY'),
-                session_id=f"{user_id}_{request.modo}",
+                session_id=f"{user_id}_{chat_id}",
                 system_message=system_message
             )
             chat_client.with_model("openai", "gpt-5.2")
@@ -333,6 +391,7 @@ Seja curto, energético e focado em ação imediata."""
             user_msg_doc = {
                 "id": str(uuid.uuid4()),
                 "user_id": user_id,
+                "chat_id": chat_id,
                 "modo": request.modo,
                 "role": "user",
                 "content": request.message,
@@ -344,14 +403,24 @@ Seja curto, energético e focado em ação imediata."""
             assistant_msg_doc = {
                 "id": str(uuid.uuid4()),
                 "user_id": user_id,
+                "chat_id": chat_id,
                 "modo": request.modo,
                 "role": "assistant",
                 "content": response,
                 "timestamp": datetime.now(timezone.utc).isoformat()
             }
             await db.chat_messages.insert_one(assistant_msg_doc)
-            
-            return ChatResponse(response=response, modo=request.modo)
+
+            # Update chat's updated_at and last_modo
+            await db.chats.update_one(
+                {"id": chat_id, "user_id": user_id},
+                {"$set": {
+                    "updated_at": datetime.now(timezone.utc).isoformat(),
+                    "last_modo": request.modo
+                }}
+            )
+
+            return ChatResponse(response=response, modo=request.modo, chat_id=chat_id, title=auto_title)
         
         except Exception as e:
             last_error = e
@@ -364,8 +433,64 @@ Seja curto, energético e focado em ação imediata."""
     logging.error(f"All LLM retry attempts failed for modo {request.modo}: {last_error}")
     raise HTTPException(status_code=500, detail="Erro ao processar mensagem. Tente novamente.")
 
+# ============= CHATS (CONVERSATIONS) CRUD =============
+
+@api_router.post("/chats", response_model=Chat)
+async def create_chat(data: ChatCreate, user_id: str = Depends(get_current_user)):
+    now_iso = datetime.now(timezone.utc).isoformat()
+    chat_doc = {
+        "id": str(uuid.uuid4()),
+        "user_id": user_id,
+        "title": data.title or "Nova conversa",
+        "last_modo": data.modo or "MODO_NUTRICIONISTA",
+        "created_at": now_iso,
+        "updated_at": now_iso
+    }
+    await db.chats.insert_one(chat_doc)
+    return chat_doc
+
+@api_router.get("/chats", response_model=List[Chat])
+async def list_chats(user_id: str = Depends(get_current_user)):
+    chats = await db.chats.find(
+        {"user_id": user_id},
+        {"_id": 0}
+    ).sort("updated_at", -1).to_list(200)
+    return chats
+
+@api_router.get("/chats/{chat_id}/messages", response_model=List[ChatMessage])
+async def get_chat_messages(chat_id: str, user_id: str = Depends(get_current_user)):
+    # Verifica ownership
+    chat = await db.chats.find_one({"id": chat_id, "user_id": user_id}, {"_id": 0})
+    if not chat:
+        raise HTTPException(status_code=404, detail="Conversa não encontrada")
+    messages = await db.chat_messages.find(
+        {"user_id": user_id, "chat_id": chat_id},
+        {"_id": 0}
+    ).sort("timestamp", 1).to_list(1000)
+    return messages
+
+@api_router.patch("/chats/{chat_id}", response_model=Chat)
+async def rename_chat(chat_id: str, data: ChatUpdate, user_id: str = Depends(get_current_user)):
+    result = await db.chats.update_one(
+        {"id": chat_id, "user_id": user_id},
+        {"$set": {"title": data.title, "updated_at": datetime.now(timezone.utc).isoformat()}}
+    )
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Conversa não encontrada")
+    chat = await db.chats.find_one({"id": chat_id, "user_id": user_id}, {"_id": 0})
+    return chat
+
+@api_router.delete("/chats/{chat_id}")
+async def delete_chat(chat_id: str, user_id: str = Depends(get_current_user)):
+    result = await db.chats.delete_one({"id": chat_id, "user_id": user_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Conversa não encontrada")
+    await db.chat_messages.delete_many({"chat_id": chat_id, "user_id": user_id})
+    return {"message": "Conversa apagada"}
+
 @api_router.get("/chat/history", response_model=List[ChatMessage])
 async def get_chat_history(modo: str, user_id: str = Depends(get_current_user)):
+    # Endpoint legacy - mantido p/ retrocompat; agora filtra por modo em todas as conversas
     messages = await db.chat_messages.find(
         {"user_id": user_id, "modo": modo},
         {"_id": 0}
