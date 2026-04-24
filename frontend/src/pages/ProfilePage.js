@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useContext } from 'react';
 import { API, AuthContext } from '@/App';
 import axios from 'axios';
-import { LoadingState, ErrorState } from '@/components/LoadingState';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -16,7 +15,6 @@ const ProfilePage = ({ onProfileUpdate }) => {
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState(null);
   const [formData, setFormData] = useState({
     nome: '',
     altura: '',
@@ -34,11 +32,9 @@ const ProfilePage = ({ onProfileUpdate }) => {
 
   const loadProfile = async () => {
     setLoading(true);
-    setError(null);
     try {
       const response = await axios.get(`${API}/profile`);
       
-      // Validate response
       if (!response.data) {
         throw new Error('Perfil não encontrado');
       }
@@ -56,7 +52,6 @@ const ProfilePage = ({ onProfileUpdate }) => {
       });
     } catch (error) {
       console.error('Error loading profile:', error);
-      setError('Não consegui carregar o perfil. Tenta novamente.');
       toast.error('Erro ao carregar perfil', { duration: 3000 });
     } finally {
       setLoading(false);
@@ -90,7 +85,6 @@ const ProfilePage = ({ onProfileUpdate }) => {
 
   const handleResetApp = () => {
     if (window.confirm('Tem certeza que deseja resetar toda a aplicação? Isso vai limpar todos os dados e fazer logout.')) {
-      // Limpar tudo
       localStorage.clear();
       sessionStorage.clear();
       toast.success('Aplicação resetada! Fazendo logout...', { duration: 2000 });
@@ -100,35 +94,47 @@ const ProfilePage = ({ onProfileUpdate }) => {
     }
   };
 
+  // LOADING STATE - SIMPLE
   if (loading) {
-    return <LoadingState message="Carregando perfil..." />;
+    return (
+      <div className="w-full max-w-4xl mx-auto flex items-center justify-center" style={{ minHeight: '400px' }}>
+        <div className="text-center">
+          <div className="w-16 h-16 border-4 border-green-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-gray-400 text-sm">Carregando perfil...</p>
+        </div>
+      </div>
+    );
   }
 
-  if (error) {
-    return <ErrorState message={error} />;
-  }
-
+  // ERROR STATE - SIMPLE
   if (!profile) {
-    return <ErrorState message="Não consegui carregar o perfil. Tenta novamente." />;
+    return (
+      <div className="w-full max-w-4xl mx-auto flex items-center justify-center" style={{ minHeight: '400px' }}>
+        <div className="text-center">
+          <p className="text-gray-400 text-sm">Não consegui carregar o perfil. Tenta novamente.</p>
+        </div>
+      </div>
+    );
   }
 
+  // MAIN RENDER - NO ANIMATION
   return (
     <div className="w-full max-w-4xl mx-auto page-content" data-testid="profile-page">
       <div className="flex items-center gap-4 mb-6">
-        <div className="w-16 h-16 bg-[#007AFF] rounded-full flex items-center justify-center">
+        <div className="w-16 h-16 bg-gradient-to-br from-green-500 to-emerald-600 rounded-full flex items-center justify-center">
           <User className="w-8 h-8 text-white" strokeWidth={1.5} />
         </div>
         <div>
-          <h2 className="text-3xl font-black uppercase tracking-tight text-white font-barlow">
+          <h2 className="text-3xl font-black uppercase tracking-tight text-white font-poppins">
             Meu Perfil
           </h2>
-          <p className="text-[#A3A3A3] text-sm">{profile?.email}</p>
+          <p className="text-gray-400 text-sm">{profile.email}</p>
         </div>
       </div>
 
       <Card className="bg-[#141414] border-[#262626]">
         <CardHeader>
-          <CardTitle className="text-xl font-bold uppercase tracking-tight text-white font-barlow">
+          <CardTitle className="text-xl font-bold uppercase tracking-tight text-white font-poppins">
             Informações Pessoais
           </CardTitle>
         </CardHeader>
@@ -197,7 +203,7 @@ const ProfilePage = ({ onProfileUpdate }) => {
                   <SelectTrigger data-testid="profile-tipo-corpo-select" className="bg-[#0A0A0A] border-[#262626] text-white mt-1">
                     <SelectValue placeholder="Selecione" />
                   </SelectTrigger>
-                  <SelectContent className="bg-[#141414] border-[#262626]">
+                  <SelectContent className="bg-[#1a1f2e] border-white/10">
                     <SelectItem value="ectomorfo">Ectomorfo</SelectItem>
                     <SelectItem value="mesomorfo">Mesomorfo</SelectItem>
                     <SelectItem value="endomorfo">Endomorfo</SelectItem>
@@ -215,7 +221,7 @@ const ProfilePage = ({ onProfileUpdate }) => {
                   <SelectTrigger data-testid="profile-nivel-atividade-select" className="bg-[#0A0A0A] border-[#262626] text-white mt-1">
                     <SelectValue placeholder="Selecione" />
                   </SelectTrigger>
-                  <SelectContent className="bg-[#141414] border-[#262626]">
+                  <SelectContent className="bg-[#1a1f2e] border-white/10">
                     <SelectItem value="sedentario">Sedentário</SelectItem>
                     <SelectItem value="leve">Leve</SelectItem>
                     <SelectItem value="moderado">Moderado</SelectItem>
@@ -234,7 +240,7 @@ const ProfilePage = ({ onProfileUpdate }) => {
                   <SelectTrigger data-testid="profile-objetivo-select" className="bg-[#0A0A0A] border-[#262626] text-white mt-1">
                     <SelectValue placeholder="Selecione" />
                   </SelectTrigger>
-                  <SelectContent className="bg-[#141414] border-[#262626]">
+                  <SelectContent className="bg-[#1a1f2e] border-white/10">
                     <SelectItem value="perda_peso">Perda de Peso</SelectItem>
                     <SelectItem value="ganho_massa">Ganho de Massa</SelectItem>
                     <SelectItem value="manutencao">Manutenção</SelectItem>
@@ -258,14 +264,13 @@ const ProfilePage = ({ onProfileUpdate }) => {
             <Button
               type="submit"
               data-testid="profile-save-button"
-              className="w-full bg-[#007AFF] hover:bg-[#005BB5] text-white mb-4"
+              className="w-full bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white mb-4"
               disabled={saving}
             >
               <Save className="w-5 h-5 mr-2" strokeWidth={1.5} />
               {saving ? 'Salvando...' : 'Salvar Alterações'}
             </Button>
 
-            {/* Botão de Reset - Fresh Start */}
             <Button
               type="button"
               onClick={handleResetApp}
