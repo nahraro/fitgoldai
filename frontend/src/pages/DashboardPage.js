@@ -116,7 +116,7 @@ const DashboardPage = () => {
   }
 
   return (
-    <div className="w-full max-w-7xl mx-auto" data-testid="dashboard-page">
+    <div className="w-full max-w-7xl mx-auto page-content" data-testid="dashboard-page">
       <h2 className="text-2xl md:text-3xl font-black uppercase tracking-tight text-white font-poppins mb-4 md:mb-6">
         Seu Progresso
       </h2>

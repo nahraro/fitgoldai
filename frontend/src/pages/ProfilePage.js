@@ -105,7 +105,7 @@ const ProfilePage = ({ onProfileUpdate }) => {
   }
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-4xl" data-testid="profile-page">
+    <div className="w-full max-w-4xl mx-auto page-content" data-testid="profile-page">
       <div className="flex items-center gap-4 mb-6">
         <div className="w-16 h-16 bg-[#007AFF] rounded-full flex items-center justify-center">
           <User className="w-8 h-8 text-white" strokeWidth={1.5} />

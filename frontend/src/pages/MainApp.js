@@ -174,6 +174,7 @@ const MainApp = () => {
         {mobileMenuOpen && (
           <>
             <motion.div
+              key="mobile-backdrop"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -181,6 +182,7 @@ const MainApp = () => {
               className="md:hidden fixed inset-0 bg-black/60 z-40"
             />
             <motion.div
+              key="mobile-drawer"
               initial={{ x: -300 }}
               animate={{ x: 0 }}
               exit={{ x: -300 }}
@@ -291,19 +293,9 @@ const MainApp = () => {
 
         {/* Content Area - Responsive padding */}
         <div className="flex-1 overflow-y-auto p-4 md:p-6">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeTab}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
-              transition={{ duration: 0.2 }}
-            >
-              {activeTab === 'dashboard' && <DashboardPage />}
-              {activeTab === 'chat' && <ChatPage />}
-              {activeTab === 'profile' && <ProfilePage onProfileUpdate={loadProfile} />}
-            </motion.div>
-          </AnimatePresence>
+          {activeTab === 'dashboard' && <DashboardPage key="dashboard-page" />}
+          {activeTab === 'chat' && <ChatPage key="chat-page" />}
+          {activeTab === 'profile' && <ProfilePage key="profile-page" onProfileUpdate={loadProfile} />}
         </div>
       </main>
     </div>

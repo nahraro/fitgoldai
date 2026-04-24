@@ -118,7 +118,7 @@ const ChatPage = () => {
   };
 
   return (
-    <div className="w-full max-w-5xl mx-auto">
+    <div className="w-full max-w-5xl mx-auto page-content">
       {/* Mode Selector */}
       <div className="flex flex-col sm:flex-row gap-2 md:gap-3 mb-4 md:mb-6">
         <Button

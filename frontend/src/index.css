@@ -222,3 +222,8 @@ code {
     --mode-color: #a855f7;
     --mode-glow: rgba(168, 85, 247, 0.5);
 }
+
+/* Page transition without AnimatePresence */
+.page-content {
+    animation: fadeIn 0.3s ease-out;
+}
