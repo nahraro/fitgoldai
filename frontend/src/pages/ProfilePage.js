@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { API } from '@/App';
 import axios from 'axios';
+import { LoadingState, ErrorState } from '@/components/LoadingState';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -14,6 +15,7 @@ const ProfilePage = ({ onProfileUpdate }) => {
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState(null);
   const [formData, setFormData] = useState({
     nome: '',
     altura: '',
@@ -31,6 +33,7 @@ const ProfilePage = ({ onProfileUpdate }) => {
 
   const loadProfile = async () => {
     setLoading(true);
+    setError(null);
     try {
       const response = await axios.get(`${API}/profile`);
       
@@ -52,6 +55,7 @@ const ProfilePage = ({ onProfileUpdate }) => {
       });
     } catch (error) {
       console.error('Error loading profile:', error);
+      setError('Não consegui carregar o perfil. Tenta novamente.');
       toast.error('Erro ao carregar perfil', { duration: 3000 });
     } finally {
       setLoading(false);
@@ -84,24 +88,15 @@ const ProfilePage = ({ onProfileUpdate }) => {
   };
 
   if (loading) {
-    return (
-      <div className="w-full max-w-4xl mx-auto flex items-center justify-center" style={{ minHeight: '400px' }}>
-        <div className="text-center">
-          <div className="w-16 h-16 border-4 border-green-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-gray-400">Carregando...</p>
-        </div>
-      </div>
-    );
+    return <LoadingState message="Carregando perfil..." />;
+  }
+
+  if (error) {
+    return <ErrorState message={error} />;
   }
 
   if (!profile) {
-    return (
-      <div className="w-full max-w-4xl mx-auto flex items-center justify-center" style={{ minHeight: '400px' }}>
-        <div className="text-center">
-          <p className="text-gray-400">Nenhum dado disponível</p>
-        </div>
-      </div>
-    );
+    return <ErrorState message="Não consegui carregar o perfil. Tenta novamente." />;
   }
 
   return (

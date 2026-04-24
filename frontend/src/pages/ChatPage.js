@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { API } from '@/App';
 import axios from 'axios';
+import { LoadingState } from '@/components/LoadingState';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -13,6 +14,7 @@ const ChatPage = () => {
   const [inputMessage, setInputMessage] = useState('');
   const [loading, setLoading] = useState(false);
   const [loadingHistory, setLoadingHistory] = useState(true);
+  const [error, setError] = useState(null);
   const messagesEndRef = useRef(null);
 
   const scrollToBottom = () => {
@@ -29,6 +31,7 @@ const ChatPage = () => {
 
   const loadChatHistory = async () => {
     setLoadingHistory(true);
+    setError(null);
     try {
       const response = await axios.get(`${API}/chat/history`, {
         params: { modo }
@@ -40,7 +43,7 @@ const ChatPage = () => {
       setMessages(validMessages);
     } catch (error) {
       console.error('Error loading chat history:', error);
-      toast.error('Erro ao carregar histórico', { duration: 3000 });
+      setError('Não consegui carregar o histórico. Tenta novamente.');
       setMessages([]); // Clear messages on error
     } finally {
       setLoadingHistory(false);

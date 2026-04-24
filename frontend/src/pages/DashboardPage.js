@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { API } from '@/App';
 import axios from 'axios';
-import { motion } from 'framer-motion';
+import { SafeAnimation } from '@/components/SafeAnimation';
+import { LoadingState, ErrorState } from '@/components/LoadingState';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { Scale, Target, TrendingDown, Activity } from 'lucide-react';
@@ -11,6 +12,7 @@ const DashboardPage = () => {
   const [profile, setProfile] = useState(null);
   const [progressData, setProgressData] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
     loadData();
@@ -18,6 +20,7 @@ const DashboardPage = () => {
 
   const loadData = async () => {
     setLoading(true);
+    setError(null);
     try {
       const [profileRes, progressRes] = await Promise.all([
         axios.get(`${API}/profile`),
@@ -54,10 +57,8 @@ const DashboardPage = () => {
       setProgressData(formattedData);
     } catch (error) {
       console.error('Error loading dashboard data:', error);
+      setError(error.message || 'Não consegui carregar agora. Tenta novamente.');
       toast.error('Erro ao carregar dados', { duration: 3000 });
-      // Set empty data to avoid undefined errors
-      if (!profile) setProfile({ nome: 'Usuário', peso: 0, altura: 0, idade: 0 });
-      if (progressData.length === 0) setProgressData([]);
     } finally {
       setLoading(false);
     }
@@ -95,25 +96,15 @@ const DashboardPage = () => {
   };
 
   if (loading) {
-    return (
-      <div className="w-full max-w-7xl mx-auto flex items-center justify-center" style={{ minHeight: '400px' }}>
-        <div className="text-center">
-          <div className="w-16 h-16 border-4 border-green-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-gray-400">Carregando...</p>
-        </div>
-      </div>
-    );
+    return <LoadingState message="Carregando seu progresso..." />;
   }
 
-  // Extra safety check after loading
+  if (error) {
+    return <ErrorState message={error} />;
+  }
+
   if (!profile) {
-    return (
-      <div className="w-full max-w-7xl mx-auto flex items-center justify-center" style={{ minHeight: '400px' }}>
-        <div className="text-center">
-          <p className="text-gray-400">Nenhum dado disponível</p>
-        </div>
-      </div>
-    );
+    return <ErrorState message="Não consegui carregar agora. Tenta novamente." />;
   }
 
   return (
@@ -124,11 +115,7 @@ const DashboardPage = () => {
 
       {/* Metrics Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-6 md:mb-8">
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.25, delay: 0 }}
-        >
+        <SafeAnimation delay={0}>
           <Card className="bg-[#141414] border-[#262626]" data-testid="peso-atual-card">
             <CardHeader className="pb-3">
               <div className="flex items-center justify-between">
@@ -142,12 +129,9 @@ const DashboardPage = () => {
               <p className="text-3xl md:text-4xl font-black text-white font-poppins">{profile?.peso} <span className="text-lg md:text-xl">kg</span></p>
             </CardContent>
           </Card>
-        </motion.div>
+        </SafeAnimation>
 
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.25, delay: 0.1 }}
+        <SafeAnimation
         >
           <Card className="bg-[#141414] border-[#262626]" data-testid="imc-card">
             <CardHeader className="pb-3">
@@ -162,13 +146,9 @@ const DashboardPage = () => {
               <p className="text-3xl md:text-4xl font-black text-white font-poppins">{calcularIMC()}</p>
             </CardContent>
           </Card>
-        </motion.div>
+        </SafeAnimation>
 
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.25, delay: 0.2 }}
-        >
+        <SafeAnimation delay={0.05}>
           <Card className="bg-[#141414] border-[#262626]" data-testid="peso-ideal-card">
           <CardHeader className="pb-3">
             <div className="flex items-center justify-between">
@@ -182,13 +162,9 @@ const DashboardPage = () => {
             <p className="text-3xl md:text-4xl font-black text-white font-poppins">{calcularPesoIdeal()} <span className="text-lg md:text-xl">kg</span></p>
           </CardContent>
         </Card>
-        </motion.div>
+        </SafeAnimation>
 
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.25, delay: 0.3 }}
-        >
+        <SafeAnimation delay={0.1}>
           <Card className="bg-[#141414] border-[#262626]" data-testid="variacao-card">
           <CardHeader className="pb-3">
             <div className="flex items-center justify-between">
@@ -206,7 +182,7 @@ const DashboardPage = () => {
             </p>
           </CardContent>
         </Card>
-        </motion.div>
+        </SafeAnimation>
       </div>
 
       {/* Progress Chart */}
