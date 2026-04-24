@@ -1,0 +1,94 @@
+# fitgoldAI - Product Requirements Document
+
+## 1. Original Problem Statement
+Aplicativo premium de saúde, nutrição e treino físico com assistente de IA adaptativo ao perfil do usuário (altura, peso, idade, objetivo).
+
+## 2. Core Requirements
+- **Chat IA com 3 Modos Ativos**: Nutricionista, Treinador, Motivador — tom/aconselhamento rigorosamente dependente do modo.
+- **Respostas Curtas e Diretas**: 5–8 linhas, sem preâmbulo genérico, sem títulos markdown (##).
+- **UI Dark Mode Premium**: #0B0F14 background, verde neon (#22C55E/#10B981), estilo Notion/Nike Training Club.
+- **Dashboard**: Peso Atual, IMC, Peso Ideal (IMC 21.7), Variação, gráfico de evolução, info pessoal, metas semanais.
+- **Mobile 100% Responsivo**: URL única, drawer menu hamburger no mobile, sidebar no desktop.
+- **Fresh Start**: Sem auto-load de histórico; cada sessão começa limpa; botão "Resetar Aplicação".
+- **Idioma**: Português (PT-BR).
+
+## 3. Tech Stack
+- **Frontend**: React SPA (CRA) + TailwindCSS + Shadcn UI + framer-motion (uso restrito) + recharts.
+- **Backend**: FastAPI + Motor (MongoDB async).
+- **LLM**: Emergent LLM Key (Claude/GPT via emergentintegrations).
+
+## 4. Architecture
+```
+/app/
+├── backend/
+│   ├── server.py          # FastAPI + MongoDB + prompts por modo
+│   ├── requirements.txt
+│   └── .env               # MONGO_URL, DB_NAME, EMERGENT_LLM_KEY
+├── frontend/
+│   └── src/
+│       ├── App.js         # BrowserRouter + AuthContext + ErrorBoundary global
+│       ├── components/
+│       │   ├── ErrorBoundary.js
+│       │   ├── SafeAnimation.js     # wrapper framer-motion SOMENTE p/ cards estáticos
+│       │   ├── LoadingState.js
+│       │   └── ui/                  # Shadcn components
+│       ├── pages/
+│       │   ├── AuthPage.js
+│       │   ├── MainApp.js           # Layout + sidebar/drawer
+│       │   ├── DashboardPage.js
+│       │   ├── ChatPage.js          # SEM framer-motion
+│       │   └── ProfilePage.js       # SEM framer-motion
+│       └── utils/safeFetch.js
+```
+
+## 5. Key APIs
+- `POST /api/auth/register`, `POST /api/auth/login`
+- `GET /api/profile`, `PUT /api/profile`
+- `POST /api/chat` (body: `{ modo, message }`)
+- `GET /api/progress`, `GET /api/dashboard/data`
+- `GET /api/goals/weekly/current`
+
+## 6. Data Models (MongoDB)
+- `users`: email, senha_hash, nome, objetivo, peso, altura, idade, imc, peso_ideal, tipo_corpo, nivel_atividade, restricoes
+- `chat_messages`: user_id, role, content, modo, timestamp
+- `progress_logs`: user_id, peso, date
+- `metrics_logs`: user_id, calorias, proteinas, carboidratos, gorduras, date
+- `weekly_goals`: user_id, treinos_meta, treinos_completos, week_start
+
+## 7. Implementation Timeline (Changelog)
+### Feb 24, 2026 — Stability Hardening (Current Session)
+- ✅ Removido completamente framer-motion de ChatPage.js e ProfilePage.js
+- ✅ Criado ErrorBoundary global (`/app/frontend/src/components/ErrorBoundary.js`) envolvendo toda App
+- ✅ Adicionados fallbacks `|| ''` em todos os renders de texto que podem receber undefined (MainApp, ChatPage, ProfilePage)
+- ✅ Chat keys agora usam `crypto.randomUUID()` (zero colisão possível)
+- ✅ Testing agent validou: **25 trocas rápidas Dashboard↔Chat↔Perfil = 0 erros removeChild, 0 erros `<Text>`**
+- ✅ Todos os 3 modos de chat funcionando, perfil salva, fresh-start OK
+
+### Histórico anterior
+- ✅ Dashboard: cálculos corretos de IMC, Peso Ideal (IMC 21.7), Variação
+- ✅ Fresh Start implementado (localStorage.clear em mount, sessionStorage para token)
+- ✅ Mobile drawer + sidebar desktop
+- ✅ UI premium dark mode verde neon
+- ✅ Chat IA com 3 prompts especializados (Nutricionista/Treinador/Motivador)
+- ✅ Respostas curtas e diretas (5-8 linhas)
+
+## 8. Backlog (Prioritizado)
+
+### P1 (Próximas)
+- **Gamificação/Badges (UI)**: streak de dias ativos, metas atingidas, evolução de peso (backend models existem)
+- **Notificações/Lembretes (UI)**: toasts de treino, refeição, alerta de inatividade
+
+### P2 (Futuro)
+- Refatorar `server.py` em módulos `/app/backend/routes/` e `/app/backend/models/`
+- Testes pytest em `/app/backend/tests/` para regressão contínua
+- Otimização do Chat: histórico opcional via toggle de configuração
+- Export de dados do usuário (PDF/CSV)
+
+## 9. Critical Constraints
+- **ANIMATION BAN**: NUNCA adicionar framer-motion em ChatPage.js ou ProfilePage.js. Apenas `SafeAnimation` em cards estáticos do Dashboard.
+- **FRESH START**: NÃO auto-carregar histórico de chat; é intencional.
+- **KEYS**: .map() deve usar `item.id` sempre, nunca `index`.
+- **Todo texto visível**: fallback `|| ''` ou guard `if (!data) return null`.
+
+## 10. Integrations
+- **Emergent LLM Key**: para todos os 3 modos de chat IA (emergentintegrations library).

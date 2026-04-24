@@ -47,16 +47,17 @@ const ChatPage = () => {
       }
 
       // Add messages - SIMPLE render without animation
+      const uid = (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
       setMessages((prev) => [
         ...prev,
         {
-          id: `msg-${Date.now()}`,
+          id: `user-${uid}`,
           role: 'user',
           content: userMessage,
           timestamp: new Date().toISOString()
         },
         {
-          id: `msg-${Date.now() + 1}`,
+          id: `assistant-${uid}`,
           role: 'assistant',
           content: response.data.response,
           timestamp: new Date().toISOString()
