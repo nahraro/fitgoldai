@@ -176,9 +176,11 @@ const ChatPage = () => {
                         : 'glass-card text-white'
                     }`}
                   >
-                    <p className="text-xs md:text-sm leading-relaxed whitespace-pre-wrap font-inter break-words">
-                      {msg.content || ''}
-                    </p>
+                    {msg?.content ? (
+                      <p className="text-xs md:text-sm leading-relaxed whitespace-pre-wrap font-inter break-words">
+                        {msg.content}
+                      </p>
+                    ) : null}
                   </div>
                   {msg.role === 'user' && (
                     <Avatar className="w-7 h-7 md:w-8 md:h-8 flex-shrink-0">

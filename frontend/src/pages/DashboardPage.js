@@ -39,18 +39,26 @@ const DashboardPage = () => {
       
       // Format progress data for chart - group by day and use latest weight
       const dataByDay = {};
-      (progressRes.data || []).forEach((log) => {
-        if (!log || !log.data || !log.peso) return; // Skip invalid entries
-        const date = new Date(log.data).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+      const rawList = Array.isArray(progressRes.data) ? progressRes.data : [];
+      rawList.forEach((log) => {
+        // Strict validation: skip nulls, missing fields, invalid dates, non-numeric peso
+        if (!log || typeof log !== 'object') return;
+        if (!log.data || !log.peso) return;
+        const pesoNum = Number(log.peso);
+        if (!Number.isFinite(pesoNum) || pesoNum <= 0) return;
+        const parsedDate = new Date(log.data);
+        if (isNaN(parsedDate.getTime())) return;
+        const date = parsedDate.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
         // Keep the latest weight for each day
-        if (!dataByDay[date] || new Date(log.data) > new Date(dataByDay[date].timestamp)) {
-          dataByDay[date] = { peso: log.peso, timestamp: log.data };
+        if (!dataByDay[date] || parsedDate > new Date(dataByDay[date].timestamp)) {
+          dataByDay[date] = { peso: pesoNum, timestamp: log.data };
         }
       });
       
-      // Convert to array and sort by timestamp
+      // Convert to array and sort by timestamp - only valid entries
       const formattedData = Object.entries(dataByDay)
-        .map(([date, data]) => ({ data: date, peso: data.peso, timestamp: data.timestamp }))
+        .map(([date, data]) => ({ data: String(date), peso: Number(data.peso), timestamp: data.timestamp }))
+        .filter((item) => item.data && Number.isFinite(item.peso))
         .sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp))
         .map(({ data, peso }) => ({ data, peso }));
       
@@ -207,7 +215,14 @@ const DashboardPage = () => {
                     color: '#FFFFFF'
                   }}
                 />
-                <Line type="monotone" dataKey="peso" stroke="#007AFF" strokeWidth={3} dot={{ fill: '#007AFF', r: 5 }} />
+                <Line
+                  type="monotone"
+                  dataKey="peso"
+                  stroke="#007AFF"
+                  strokeWidth={3}
+                  dot={{ fill: '#007AFF', r: 5 }}
+                  isAnimationActive={false}
+                />
               </LineChart>
             </ResponsiveContainer>
           </CardContent>

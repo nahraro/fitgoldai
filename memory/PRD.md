@@ -61,7 +61,10 @@ Aplicativo premium de saúde, nutrição e treino físico com assistente de IA a
 - ✅ Criado ErrorBoundary global (`/app/frontend/src/components/ErrorBoundary.js`) envolvendo toda App
 - ✅ Adicionados fallbacks `|| ''` em todos os renders de texto que podem receber undefined (MainApp, ChatPage, ProfilePage)
 - ✅ Chat keys agora usam `crypto.randomUUID()` (zero colisão possível)
-- ✅ Testing agent validou: **25 trocas rápidas Dashboard↔Chat↔Perfil = 0 erros removeChild, 0 erros `<Text>`**
+- ✅ Chat: render condicional `{msg?.content ? <p>...</p> : null}` em vez de raw text
+- ✅ Dashboard: **isAnimationActive={false}** no Recharts `<Line>` (elimina origem real do erro `<Text>` durante unmount)
+- ✅ Dashboard: filtro rigoroso no progressData — valida `Number.isFinite`, `new Date().getTime()`, `typeof === 'object'`
+- ✅ Testing agent validou: **25+30 trocas rápidas Dashboard↔Chat↔Perfil = 0 erros removeChild, 0 erros `<Text>`, 0 erros no console**
 - ✅ Todos os 3 modos de chat funcionando, perfil salva, fresh-start OK
 
 ### Histórico anterior
