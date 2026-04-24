@@ -25,10 +25,17 @@ const ChatPage = () => {
     scrollToBottom();
   }, [messages]);
 
+  // FRESH START: NÃO carregar histórico automaticamente
+  // Chat sempre inicia vazio
   useEffect(() => {
-    loadChatHistory();
+    // Reset messages when changing mode
+    setMessages([]);
+    setLoadingHistory(false);
   }, [modo]);
 
+  // FRESH START: Função de carregar histórico desabilitada
+  // Chat sempre inicia vazio - sem memória de conversas antigas
+  /*
   const loadChatHistory = async () => {
     setLoadingHistory(true);
     setError(null);
@@ -49,6 +56,7 @@ const ChatPage = () => {
       setLoadingHistory(false);
     }
   };
+  */
 
   const sendMessage = async (e) => {
     e.preventDefault();

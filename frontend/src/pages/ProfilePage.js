@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { API } from '@/App';
+import React, { useState, useEffect, useContext } from 'react';
+import { API, AuthContext } from '@/App';
 import axios from 'axios';
 import { LoadingState, ErrorState } from '@/components/LoadingState';
 import { Button } from '@/components/ui/button';
@@ -9,9 +9,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from 'sonner';
-import { User, Save } from 'lucide-react';
+import { User, Save, RefreshCw } from 'lucide-react';
 
 const ProfilePage = ({ onProfileUpdate }) => {
+  const { logout } = useContext(AuthContext);
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -84,6 +85,18 @@ const ProfilePage = ({ onProfileUpdate }) => {
       toast.error('Erro ao atualizar perfil', { duration: 3000 });
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleResetApp = () => {
+    if (window.confirm('Tem certeza que deseja resetar toda a aplicação? Isso vai limpar todos os dados e fazer logout.')) {
+      // Limpar tudo
+      localStorage.clear();
+      sessionStorage.clear();
+      toast.success('Aplicação resetada! Fazendo logout...', { duration: 2000 });
+      setTimeout(() => {
+        logout();
+      }, 500);
     }
   };
 
@@ -245,11 +258,23 @@ const ProfilePage = ({ onProfileUpdate }) => {
             <Button
               type="submit"
               data-testid="profile-save-button"
-              className="w-full bg-[#007AFF] hover:bg-[#005BB5] text-white"
+              className="w-full bg-[#007AFF] hover:bg-[#005BB5] text-white mb-4"
               disabled={saving}
             >
               <Save className="w-5 h-5 mr-2" strokeWidth={1.5} />
               {saving ? 'Salvando...' : 'Salvar Alterações'}
+            </Button>
+
+            {/* Botão de Reset - Fresh Start */}
+            <Button
+              type="button"
+              onClick={handleResetApp}
+              data-testid="reset-app-button"
+              variant="outline"
+              className="w-full border-red-500/30 text-red-500 hover:bg-red-500/10 hover:text-red-400"
+            >
+              <RefreshCw className="w-5 h-5 mr-2" strokeWidth={1.5} />
+              Resetar Aplicação
             </Button>
           </form>
         </CardContent>

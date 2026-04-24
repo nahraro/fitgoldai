@@ -12,21 +12,29 @@ export const API = `${BACKEND_URL}/api`;
 export const AuthContext = React.createContext();
 
 function App() {
-  const [token, setToken] = useState(localStorage.getItem('token'));
-  const [userId, setUserId] = useState(localStorage.getItem('userId'));
+  // FRESH START: Não persistir token - sempre pedir login
+  const [token, setToken] = useState(null);
+  const [userId, setUserId] = useState(null);
+
+  // Limpar qualquer dado antigo ao iniciar
+  useEffect(() => {
+    localStorage.clear();
+    sessionStorage.clear();
+  }, []);
 
   const login = (newToken, newUserId) => {
     setToken(newToken);
     setUserId(newUserId);
-    localStorage.setItem('token', newToken);
-    localStorage.setItem('userId', newUserId);
+    // Opcional: usar sessionStorage em vez de localStorage (limpa ao fechar aba)
+    sessionStorage.setItem('token', newToken);
+    sessionStorage.setItem('userId', newUserId);
   };
 
   const logout = () => {
     setToken(null);
     setUserId(null);
-    localStorage.removeItem('token');
-    localStorage.removeItem('userId');
+    sessionStorage.clear();
+    localStorage.clear();
   };
 
   // Configure axios defaults
