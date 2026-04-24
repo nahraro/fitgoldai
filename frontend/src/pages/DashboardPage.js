@@ -25,11 +25,22 @@ const DashboardPage = () => {
 
       setProfile(profileRes.data);
       
-      // Format progress data for chart
-      const formattedData = progressRes.data.map((log) => ({
-        data: new Date(log.data).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }),
-        peso: log.peso
-      }));
+      // Format progress data for chart - group by day and use latest weight
+      const dataByDay = {};
+      progressRes.data.forEach((log) => {
+        const date = new Date(log.data).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+        // Keep the latest weight for each day (or average if you prefer)
+        if (!dataByDay[date] || new Date(log.data) > new Date(dataByDay[date].timestamp)) {
+          dataByDay[date] = { peso: log.peso, timestamp: log.data };
+        }
+      });
+      
+      // Convert to array and sort by timestamp
+      const formattedData = Object.entries(dataByDay)
+        .map(([date, data]) => ({ data: date, peso: data.peso, timestamp: data.timestamp }))
+        .sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp))
+        .map(({ data, peso }) => ({ data, peso }));
+      
       setProgressData(formattedData);
     } catch (error) {
       toast.error('Erro ao carregar dados', { duration: 3000 });
@@ -39,23 +50,34 @@ const DashboardPage = () => {
   };
 
   const calcularIMC = () => {
-    if (!profile) return 0;
+    if (!profile || !profile.altura || !profile.peso) return 0;
     const alturaM = profile.altura / 100;
-    return (profile.peso / (alturaM * alturaM)).toFixed(1);
+    if (alturaM <= 0) return 0;
+    const imc = profile.peso / (alturaM * alturaM);
+    return imc.toFixed(1);
   };
 
   const calcularPesoIdeal = () => {
-    if (!profile) return 0;
+    if (!profile || !profile.altura) return 0;
     const alturaM = profile.altura / 100;
-    // Using BMI 22 as ideal
-    return (22 * alturaM * alturaM).toFixed(1);
+    if (alturaM <= 0) return 0;
+    // IMC ideal: média entre 18.5 e 24.9 = 21.7
+    const pesoIdeal = 21.7 * alturaM * alturaM;
+    return pesoIdeal.toFixed(1);
   };
 
   const calcularVariacao = () => {
-    if (progressData.length < 2) return 0;
+    if (!progressData || progressData.length === 0) return '0.0';
+    if (progressData.length === 1) {
+      // Comparar com peso atual do perfil
+      if (!profile || !profile.peso) return '0.0';
+      const variacao = profile.peso - progressData[0].peso;
+      return variacao.toFixed(1);
+    }
     const primeiro = progressData[0].peso;
     const ultimo = progressData[progressData.length - 1].peso;
-    return (ultimo - primeiro).toFixed(1);
+    const variacao = ultimo - primeiro;
+    return variacao.toFixed(1);
   };
 
   if (loading) {
@@ -129,10 +151,10 @@ const DashboardPage = () => {
             </div>
           </CardHeader>
           <CardContent>
-            <p className={`text-4xl font-black font-barlow ${
-              calcularVariacao() < 0 ? 'text-[#34C759]' : calcularVariacao() > 0 ? 'text-[#FF3B30]' : 'text-white'
+            <p className={`text-3xl md:text-4xl font-black font-poppins ${
+              parseFloat(calcularVariacao()) < 0 ? 'text-[#34C759]' : parseFloat(calcularVariacao()) > 0 ? 'text-[#FF3B30]' : 'text-white'
             }`}>
-              {calcularVariacao() > 0 ? '+' : ''}{calcularVariacao()} <span className="text-xl">kg</span>
+              {parseFloat(calcularVariacao()) > 0 ? '+' : ''}{calcularVariacao()} <span className="text-lg md:text-xl">kg</span>
             </p>
           </CardContent>
         </Card>

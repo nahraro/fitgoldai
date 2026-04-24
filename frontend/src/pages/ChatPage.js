@@ -33,9 +33,15 @@ const ChatPage = () => {
       const response = await axios.get(`${API}/chat/history`, {
         params: { modo }
       });
-      setMessages(response.data);
+      // Validate response data
+      const validMessages = (response.data || []).filter(msg => 
+        msg && msg.id && msg.content && msg.role
+      );
+      setMessages(validMessages);
     } catch (error) {
+      console.error('Error loading chat history:', error);
       toast.error('Erro ao carregar histórico', { duration: 3000 });
+      setMessages([]); // Clear messages on error
     } finally {
       setLoadingHistory(false);
     }
@@ -55,7 +61,12 @@ const ChatPage = () => {
         message: userMessage
       });
 
-      // Add user message
+      // Validate response
+      if (!response.data || !response.data.response) {
+        throw new Error('Resposta inválida da API');
+      }
+
+      // Add user message and AI response
       setMessages((prev) => [
         ...prev,
         {
@@ -72,7 +83,8 @@ const ChatPage = () => {
         }
       ]);
     } catch (error) {
-      toast.error('Erro ao enviar mensagem', { duration: 3000 });
+      console.error('Error sending message:', error);
+      toast.error(error.response?.data?.detail || 'Erro ao enviar mensagem', { duration: 3000 });
       setInputMessage(userMessage); // Restore message on error
     } finally {
       setLoading(false);
@@ -156,36 +168,45 @@ const ChatPage = () => {
           </div>
         ) : (
           <div className="space-y-4 md:space-y-6">
-            {messages.map((msg) => (
-              <div
-                key={msg.id}
-                className={`flex gap-2 md:gap-3 ${msg.role === 'user' ? 'justify-end' : 'justify-start'} animate-slide-up`}
-                data-testid={`message-${msg.role}`}
-              >
-                {msg.role === 'assistant' && (
-                  <Avatar className="w-7 h-7 md:w-8 md:h-8 flex-shrink-0">
-                    <AvatarImage src="https://static.prod-images.emergentagent.com/jobs/d4ebad5c-9a60-465a-ba69-bdf09b8167c1/images/dd8d196497ee83b71f2247f34e04e43125057144edc306b579f3cd48ab57b6eb.png" />
-                    <AvatarFallback className="bg-green-500 text-white">
-                      {getModoIcon(modo)}
-                    </AvatarFallback>
-                  </Avatar>
-                )}
+            {messages.map((msg) => {
+              // Validate message data
+              if (!msg || !msg.id || !msg.content || !msg.role) {
+                return null;
+              }
+              
+              return (
                 <div
-                  className={`max-w-[85%] sm:max-w-[70%] p-3 md:p-4 rounded-xl ${
-                    msg.role === 'user'
-                      ? 'bg-gradient-to-r from-green-500 to-emerald-600 text-white'
-                      : 'glass-card text-white'
-                  }`}
+                  key={msg.id}
+                  className={`flex gap-2 md:gap-3 ${msg.role === 'user' ? 'justify-end' : 'justify-start'} animate-slide-up`}
+                  data-testid={`message-${msg.role}`}
                 >
-                  <p className="text-xs md:text-sm leading-relaxed whitespace-pre-wrap font-inter break-words">{msg.content}</p>
+                  {msg.role === 'assistant' && (
+                    <Avatar className="w-7 h-7 md:w-8 md:h-8 flex-shrink-0">
+                      <AvatarImage src="https://static.prod-images.emergentagent.com/jobs/d4ebad5c-9a60-465a-ba69-bdf09b8167c1/images/dd8d196497ee83b71f2247f34e04e43125057144edc306b579f3cd48ab57b6eb.png" />
+                      <AvatarFallback className="bg-green-500 text-white">
+                        {getModoIcon(modo)}
+                      </AvatarFallback>
+                    </Avatar>
+                  )}
+                  <div
+                    className={`max-w-[85%] sm:max-w-[70%] p-3 md:p-4 rounded-xl ${
+                      msg.role === 'user'
+                        ? 'bg-gradient-to-r from-green-500 to-emerald-600 text-white'
+                        : 'glass-card text-white'
+                    }`}
+                  >
+                    <p className="text-xs md:text-sm leading-relaxed whitespace-pre-wrap font-inter break-words">
+                      {msg.content || 'Mensagem vazia'}
+                    </p>
+                  </div>
+                  {msg.role === 'user' && (
+                    <Avatar className="w-7 h-7 md:w-8 md:h-8 flex-shrink-0">
+                      <AvatarFallback className="bg-white/10 text-white">U</AvatarFallback>
+                    </Avatar>
+                  )}
                 </div>
-                {msg.role === 'user' && (
-                  <Avatar className="w-7 h-7 md:w-8 md:h-8 flex-shrink-0">
-                    <AvatarFallback className="bg-white/10 text-white">U</AvatarFallback>
-                  </Avatar>
-                )}
-              </div>
-            ))}
+              );
+            })}
             <div ref={messagesEndRef} />
           </div>
         )}
