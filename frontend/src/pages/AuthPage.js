@@ -41,7 +41,7 @@ const AuthPage = () => {
       login(response.data.token, response.data.user_id);
       toast.success('Login realizado com sucesso!');
     } catch (error) {
-      toast.error(error.response?.data?.detail || 'Erro ao fazer login');
+      toast.error(error.response?.data?.detail || 'Erro ao fazer login', { duration: 4000 });
     } finally {
       setLoading(false);
     }
@@ -61,7 +61,7 @@ const AuthPage = () => {
       login(response.data.token, response.data.user_id);
       toast.success('Cadastro realizado com sucesso!');
     } catch (error) {
-      toast.error(error.response?.data?.detail || 'Erro ao cadastrar');
+      toast.error(error.response?.data?.detail || 'Erro ao cadastrar', { duration: 4000 });
     } finally {
       setLoading(false);
     }

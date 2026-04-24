@@ -5,6 +5,7 @@ from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
+import asyncio
 from pathlib import Path
 from pydantic import BaseModel, Field, ConfigDict, EmailStr
 from typing import List, Optional
@@ -279,45 +280,56 @@ Sua missão:
     ).sort("timestamp", -1).limit(10).to_list(10)
     history.reverse()
     
-    # Call LLM
-    try:
-        chat_client = LlmChat(
-            api_key=os.environ.get('EMERGENT_LLM_KEY'),
-            session_id=f"{user_id}_{request.modo}",
-            system_message=system_message
-        )
-        chat_client.with_model("openai", "gpt-5.2")
-        
-        user_message = UserMessage(text=request.message)
-        response = await chat_client.send_message(user_message)
-        
-        # Save user message
-        user_msg_doc = {
-            "id": str(uuid.uuid4()),
-            "user_id": user_id,
-            "modo": request.modo,
-            "role": "user",
-            "content": request.message,
-            "timestamp": datetime.now(timezone.utc).isoformat()
-        }
-        await db.chat_messages.insert_one(user_msg_doc)
-        
-        # Save assistant message
-        assistant_msg_doc = {
-            "id": str(uuid.uuid4()),
-            "user_id": user_id,
-            "modo": request.modo,
-            "role": "assistant",
-            "content": response,
-            "timestamp": datetime.now(timezone.utc).isoformat()
-        }
-        await db.chat_messages.insert_one(assistant_msg_doc)
-        
-        return ChatResponse(response=response, modo=request.modo)
+    # Call LLM with retry logic
+    max_retries = 2
+    last_error = None
     
-    except Exception as e:
-        logging.error(f"Error calling LLM: {e}")
-        raise HTTPException(status_code=500, detail="Erro ao processar mensagem")
+    for attempt in range(max_retries):
+        try:
+            chat_client = LlmChat(
+                api_key=os.environ.get('EMERGENT_LLM_KEY'),
+                session_id=f"{user_id}_{request.modo}",
+                system_message=system_message
+            )
+            chat_client.with_model("openai", "gpt-5.2")
+            
+            user_message = UserMessage(text=request.message)
+            response = await chat_client.send_message(user_message)
+            
+            # Save user message
+            user_msg_doc = {
+                "id": str(uuid.uuid4()),
+                "user_id": user_id,
+                "modo": request.modo,
+                "role": "user",
+                "content": request.message,
+                "timestamp": datetime.now(timezone.utc).isoformat()
+            }
+            await db.chat_messages.insert_one(user_msg_doc)
+            
+            # Save assistant message
+            assistant_msg_doc = {
+                "id": str(uuid.uuid4()),
+                "user_id": user_id,
+                "modo": request.modo,
+                "role": "assistant",
+                "content": response,
+                "timestamp": datetime.now(timezone.utc).isoformat()
+            }
+            await db.chat_messages.insert_one(assistant_msg_doc)
+            
+            return ChatResponse(response=response, modo=request.modo)
+        
+        except Exception as e:
+            last_error = e
+            logging.warning(f"LLM call attempt {attempt + 1} failed for modo {request.modo}: {e}")
+            if attempt < max_retries - 1:
+                await asyncio.sleep(1)  # Brief backoff before retry
+            continue
+    
+    # All retries exhausted
+    logging.error(f"All LLM retry attempts failed for modo {request.modo}: {last_error}")
+    raise HTTPException(status_code=500, detail="Erro ao processar mensagem. Tente novamente.")
 
 @api_router.get("/chat/history", response_model=List[ChatMessage])
 async def get_chat_history(modo: str, user_id: str = Depends(get_current_user)):

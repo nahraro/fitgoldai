@@ -35,7 +35,7 @@ const ChatPage = () => {
       });
       setMessages(response.data);
     } catch (error) {
-      toast.error('Erro ao carregar histórico');
+      toast.error('Erro ao carregar histórico', { duration: 3000 });
     } finally {
       setLoadingHistory(false);
     }
@@ -72,7 +72,7 @@ const ChatPage = () => {
         }
       ]);
     } catch (error) {
-      toast.error('Erro ao enviar mensagem');
+      toast.error('Erro ao enviar mensagem', { duration: 3000 });
       setInputMessage(userMessage); // Restore message on error
     } finally {
       setLoading(false);

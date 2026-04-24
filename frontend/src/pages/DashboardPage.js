@@ -32,7 +32,7 @@ const DashboardPage = () => {
       }));
       setProgressData(formattedData);
     } catch (error) {
-      toast.error('Erro ao carregar dados');
+      toast.error('Erro ao carregar dados', { duration: 3000 });
     } finally {
       setLoading(false);
     }

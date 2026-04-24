@@ -45,7 +45,7 @@ const ProfilePage = () => {
         restricoes: response.data.restricoes || ''
       });
     } catch (error) {
-      toast.error('Erro ao carregar perfil');
+      toast.error('Erro ao carregar perfil', { duration: 3000 });
     } finally {
       setLoading(false);
     }
@@ -69,7 +69,7 @@ const ProfilePage = () => {
       toast.success('Perfil atualizado com sucesso!');
       loadProfile();
     } catch (error) {
-      toast.error('Erro ao atualizar perfil');
+      toast.error('Erro ao atualizar perfil', { duration: 3000 });
     } finally {
       setSaving(false);
     }
