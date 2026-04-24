@@ -23,13 +23,22 @@ const DashboardPage = () => {
         axios.get(`${API}/progress`)
       ]);
 
+      // Validate responses
+      if (!profileRes.data) {
+        throw new Error('Perfil não encontrado');
+      }
+      if (!progressRes.data) {
+        throw new Error('Dados de progresso não encontrados');
+      }
+
       setProfile(profileRes.data);
       
       // Format progress data for chart - group by day and use latest weight
       const dataByDay = {};
-      progressRes.data.forEach((log) => {
+      (progressRes.data || []).forEach((log) => {
+        if (!log || !log.data || !log.peso) return; // Skip invalid entries
         const date = new Date(log.data).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
-        // Keep the latest weight for each day (or average if you prefer)
+        // Keep the latest weight for each day
         if (!dataByDay[date] || new Date(log.data) > new Date(dataByDay[date].timestamp)) {
           dataByDay[date] = { peso: log.peso, timestamp: log.data };
         }
@@ -43,7 +52,11 @@ const DashboardPage = () => {
       
       setProgressData(formattedData);
     } catch (error) {
+      console.error('Error loading dashboard data:', error);
       toast.error('Erro ao carregar dados', { duration: 3000 });
+      // Set empty data to avoid undefined errors
+      if (!profile) setProfile({ nome: 'Usuário', peso: 0, altura: 0, idade: 0 });
+      if (progressData.length === 0) setProgressData([]);
     } finally {
       setLoading(false);
     }
@@ -82,10 +95,21 @@ const DashboardPage = () => {
 
   if (loading) {
     return (
-      <div className="container mx-auto px-4 py-8 flex items-center justify-center" style={{ height: 'calc(100vh - 200px)' }}>
+      <div className="w-full max-w-7xl mx-auto flex items-center justify-center" style={{ minHeight: '400px' }}>
         <div className="text-center">
-          <div className="w-16 h-16 border-4 border-[#007AFF] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-[#A3A3A3]">Carregando...</p>
+          <div className="w-16 h-16 border-4 border-green-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-gray-400">Carregando...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Extra safety check after loading
+  if (!profile) {
+    return (
+      <div className="w-full max-w-7xl mx-auto flex items-center justify-center" style={{ minHeight: '400px' }}>
+        <div className="text-center">
+          <p className="text-gray-400">Nenhum dado disponível</p>
         </div>
       </div>
     );

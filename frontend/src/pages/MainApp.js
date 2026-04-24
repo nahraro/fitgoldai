@@ -24,18 +24,24 @@ const MainApp = () => {
   const loadProfile = async () => {
     try {
       const response = await axios.get(`${API}/profile`);
-      setProfile(response.data);
+      if (response.data) {
+        setProfile(response.data);
+      }
     } catch (error) {
       console.error('Error loading profile:', error);
+      // Don't show error toast here, let child components handle it
     }
   };
 
   const loadWeeklyGoal = async () => {
     try {
       const response = await axios.get(`${API}/goals/weekly/current`);
-      setWeeklyGoal(response.data);
+      if (response.data) {
+        setWeeklyGoal(response.data);
+      }
     } catch (error) {
       console.error('Error loading weekly goal:', error);
+      // Silent fail - not critical for app functionality
     }
   };
 
@@ -104,7 +110,7 @@ const MainApp = () => {
                 <p className="text-gray-400 text-xs capitalize">{profile.objetivo?.replace('_', ' ')}</p>
               </div>
             </div>
-            {weeklyGoal && (
+            {weeklyGoal && weeklyGoal.treinos_meta > 0 && (
               <div className="bg-white/5 rounded-lg p-2">
                 <div className="flex items-center justify-between mb-1">
                   <span className="text-xs text-gray-400">Meta Semanal</span>
@@ -114,7 +120,7 @@ const MainApp = () => {
                   <div className="flex-1 h-1.5 bg-white/10 rounded-full overflow-hidden">
                     <div
                       className="h-full bg-gradient-to-r from-green-500 to-emerald-600 transition-all"
-                      style={{ width: `${(weeklyGoal.treinos_completos / weeklyGoal.treinos_meta) * 100}%` }}
+                      style={{ width: `${Math.min(100, (weeklyGoal.treinos_completos / weeklyGoal.treinos_meta) * 100)}%` }}
                     ></div>
                   </div>
                   <span className="text-xs text-white font-semibold">
@@ -206,7 +212,7 @@ const MainApp = () => {
                       <p className="text-gray-400 text-xs capitalize">{profile.objetivo?.replace('_', ' ')}</p>
                     </div>
                   </div>
-                  {weeklyGoal && (
+                  {weeklyGoal && weeklyGoal.treinos_meta > 0 && (
                     <div className="bg-white/5 rounded-lg p-2">
                       <div className="flex items-center justify-between mb-1">
                         <span className="text-xs text-gray-400">Meta Semanal</span>
@@ -216,7 +222,7 @@ const MainApp = () => {
                         <div className="flex-1 h-1.5 bg-white/10 rounded-full overflow-hidden">
                           <div
                             className="h-full bg-gradient-to-r from-green-500 to-emerald-600 transition-all"
-                            style={{ width: `${(weeklyGoal.treinos_completos / weeklyGoal.treinos_meta) * 100}%` }}
+                            style={{ width: `${Math.min(100, (weeklyGoal.treinos_completos / weeklyGoal.treinos_meta) * 100)}%` }}
                           ></div>
                         </div>
                         <span className="text-xs text-white font-semibold">

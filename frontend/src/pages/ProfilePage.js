@@ -33,18 +33,25 @@ const ProfilePage = ({ onProfileUpdate }) => {
     setLoading(true);
     try {
       const response = await axios.get(`${API}/profile`);
+      
+      // Validate response
+      if (!response.data) {
+        throw new Error('Perfil não encontrado');
+      }
+      
       setProfile(response.data);
       setFormData({
-        nome: response.data.nome,
-        altura: response.data.altura.toString(),
-        peso: response.data.peso.toString(),
-        idade: response.data.idade.toString(),
-        tipo_corpo: response.data.tipo_corpo,
-        nivel_atividade: response.data.nivel_atividade,
-        objetivo: response.data.objetivo,
+        nome: response.data.nome || '',
+        altura: (response.data.altura || '').toString(),
+        peso: (response.data.peso || '').toString(),
+        idade: (response.data.idade || '').toString(),
+        tipo_corpo: response.data.tipo_corpo || '',
+        nivel_atividade: response.data.nivel_atividade || '',
+        objetivo: response.data.objetivo || '',
         restricoes: response.data.restricoes || ''
       });
     } catch (error) {
+      console.error('Error loading profile:', error);
       toast.error('Erro ao carregar perfil', { duration: 3000 });
     } finally {
       setLoading(false);
@@ -78,10 +85,20 @@ const ProfilePage = ({ onProfileUpdate }) => {
 
   if (loading) {
     return (
-      <div className="container mx-auto px-4 py-8 flex items-center justify-center" style={{ height: 'calc(100vh - 200px)' }}>
+      <div className="w-full max-w-4xl mx-auto flex items-center justify-center" style={{ minHeight: '400px' }}>
         <div className="text-center">
-          <div className="w-16 h-16 border-4 border-[#007AFF] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-[#A3A3A3]">Carregando...</p>
+          <div className="w-16 h-16 border-4 border-green-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-gray-400">Carregando...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!profile) {
+    return (
+      <div className="w-full max-w-4xl mx-auto flex items-center justify-center" style={{ minHeight: '400px' }}>
+        <div className="text-center">
+          <p className="text-gray-400">Nenhum dado disponível</p>
         </div>
       </div>
     );
