@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { API } from '@/App';
 import axios from 'axios';
+import { motion } from 'framer-motion';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { Scale, Target, TrendingDown, Activity } from 'lucide-react';
@@ -123,35 +124,52 @@ const DashboardPage = () => {
 
       {/* Metrics Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-6 md:mb-8">
-        <Card className="bg-[#141414] border-[#262626]" data-testid="peso-atual-card">
-          <CardHeader className="pb-3">
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-xs uppercase tracking-widest text-[#A3A3A3] font-medium">
-                Peso Atual
-              </CardTitle>
-              <Scale className="w-5 h-5 text-[#007AFF]" strokeWidth={1.5} />
-            </div>
-          </CardHeader>
-          <CardContent>
-            <p className="text-3xl md:text-4xl font-black text-white font-poppins">{profile?.peso} <span className="text-lg md:text-xl">kg</span></p>
-          </CardContent>
-        </Card>
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.25, delay: 0 }}
+        >
+          <Card className="bg-[#141414] border-[#262626]" data-testid="peso-atual-card">
+            <CardHeader className="pb-3">
+              <div className="flex items-center justify-between">
+                <CardTitle className="text-xs uppercase tracking-widest text-[#A3A3A3] font-medium">
+                  Peso Atual
+                </CardTitle>
+                <Scale className="w-5 h-5 text-[#007AFF]" strokeWidth={1.5} />
+              </div>
+            </CardHeader>
+            <CardContent>
+              <p className="text-3xl md:text-4xl font-black text-white font-poppins">{profile?.peso} <span className="text-lg md:text-xl">kg</span></p>
+            </CardContent>
+          </Card>
+        </motion.div>
 
-        <Card className="bg-[#141414] border-[#262626]" data-testid="imc-card">
-          <CardHeader className="pb-3">
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-xs uppercase tracking-widest text-[#A3A3A3] font-medium">
-                IMC
-              </CardTitle>
-              <Activity className="w-5 h-5 text-[#34C759]" strokeWidth={1.5} />
-            </div>
-          </CardHeader>
-          <CardContent>
-            <p className="text-3xl md:text-4xl font-black text-white font-poppins">{calcularIMC()}</p>
-          </CardContent>
-        </Card>
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.25, delay: 0.1 }}
+        >
+          <Card className="bg-[#141414] border-[#262626]" data-testid="imc-card">
+            <CardHeader className="pb-3">
+              <div className="flex items-center justify-between">
+                <CardTitle className="text-xs uppercase tracking-widest text-[#A3A3A3] font-medium">
+                  IMC
+                </CardTitle>
+                <Activity className="w-5 h-5 text-[#34C759]" strokeWidth={1.5} />
+              </div>
+            </CardHeader>
+            <CardContent>
+              <p className="text-3xl md:text-4xl font-black text-white font-poppins">{calcularIMC()}</p>
+            </CardContent>
+          </Card>
+        </motion.div>
 
-        <Card className="bg-[#141414] border-[#262626]" data-testid="peso-ideal-card">
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.25, delay: 0.2 }}
+        >
+          <Card className="bg-[#141414] border-[#262626]" data-testid="peso-ideal-card">
           <CardHeader className="pb-3">
             <div className="flex items-center justify-between">
               <CardTitle className="text-xs uppercase tracking-widest text-[#A3A3A3] font-medium">
@@ -164,8 +182,14 @@ const DashboardPage = () => {
             <p className="text-3xl md:text-4xl font-black text-white font-poppins">{calcularPesoIdeal()} <span className="text-lg md:text-xl">kg</span></p>
           </CardContent>
         </Card>
+        </motion.div>
 
-        <Card className="bg-[#141414] border-[#262626]" data-testid="variacao-card">
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.25, delay: 0.3 }}
+        >
+          <Card className="bg-[#141414] border-[#262626]" data-testid="variacao-card">
           <CardHeader className="pb-3">
             <div className="flex items-center justify-between">
               <CardTitle className="text-xs uppercase tracking-widest text-[#A3A3A3] font-medium">
@@ -182,6 +206,7 @@ const DashboardPage = () => {
             </p>
           </CardContent>
         </Card>
+        </motion.div>
       </div>
 
       {/* Progress Chart */}

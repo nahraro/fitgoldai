@@ -177,7 +177,7 @@ const ChatPage = () => {
               return (
                 <div
                   key={msg.id}
-                  className={`flex gap-2 md:gap-3 ${msg.role === 'user' ? 'justify-end' : 'justify-start'} animate-slide-up`}
+                  className={`flex gap-2 md:gap-3 ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
                   data-testid={`message-${msg.role}`}
                 >
                   {msg.role === 'assistant' && (
