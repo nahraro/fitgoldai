@@ -5,6 +5,7 @@ import '@/App.css';
 import AuthPage from '@/pages/AuthPage';
 import MainApp from '@/pages/MainApp';
 import { Toaster } from '@/components/ui/sonner';
+import ErrorBoundary from '@/components/ErrorBoundary';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 export const API = `${BACKEND_URL}/api`;
@@ -47,23 +48,25 @@ function App() {
   }, [token]);
 
   return (
-    <AuthContext.Provider value={{ token, userId, login, logout }}>
-      <div className="App">
-        <BrowserRouter>
-          <Routes>
-            <Route
-              path="/auth"
-              element={!token ? <AuthPage /> : <Navigate to="/" />}
-            />
-            <Route
-              path="/*"
-              element={token ? <MainApp /> : <Navigate to="/auth" />}
-            />
-          </Routes>
-        </BrowserRouter>
-        <Toaster position="top-right" richColors />
-      </div>
-    </AuthContext.Provider>
+    <ErrorBoundary>
+      <AuthContext.Provider value={{ token, userId, login, logout }}>
+        <div className="App">
+          <BrowserRouter>
+            <Routes>
+              <Route
+                path="/auth"
+                element={!token ? <AuthPage /> : <Navigate to="/" />}
+              />
+              <Route
+                path="/*"
+                element={token ? <MainApp /> : <Navigate to="/auth" />}
+              />
+            </Routes>
+          </BrowserRouter>
+          <Toaster position="top-right" richColors />
+        </div>
+      </AuthContext.Provider>
+    </ErrorBoundary>
   );
 }
 

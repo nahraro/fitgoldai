@@ -106,8 +106,8 @@ const MainApp = () => {
                 <User className="w-6 h-6 text-green-400" />
               </div>
               <div>
-                <p className="text-white font-semibold text-sm">{profile.nome}</p>
-                <p className="text-gray-400 text-xs capitalize">{profile.objetivo?.replace('_', ' ')}</p>
+                <p className="text-white font-semibold text-sm">{profile.nome || ''}</p>
+                <p className="text-gray-400 text-xs capitalize">{(profile.objetivo || '').replace('_', ' ')}</p>
               </div>
             </div>
             {weeklyGoal && weeklyGoal.treinos_meta > 0 && (
@@ -210,8 +210,8 @@ const MainApp = () => {
                       <User className="w-6 h-6 text-green-400" />
                     </div>
                     <div>
-                      <p className="text-white font-semibold text-sm">{profile.nome}</p>
-                      <p className="text-gray-400 text-xs capitalize">{profile.objetivo?.replace('_', ' ')}</p>
+                      <p className="text-white font-semibold text-sm">{profile.nome || ''}</p>
+                      <p className="text-gray-400 text-xs capitalize">{(profile.objetivo || '').replace('_', ' ')}</p>
                     </div>
                   </div>
                   {weeklyGoal && weeklyGoal.treinos_meta > 0 && (
@@ -279,7 +279,7 @@ const MainApp = () => {
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-xl md:text-2xl font-bold text-white font-poppins">
-                {menuItems.find(item => item.id === activeTab)?.label}
+                {menuItems.find(item => item.id === activeTab)?.label || ''}
               </h2>
               <p className="text-gray-400 text-xs md:text-sm mt-1">
                 {activeTab === 'dashboard' && 'Acompanhe seu progresso'}

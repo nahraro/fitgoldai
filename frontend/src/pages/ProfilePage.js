@@ -128,7 +128,7 @@ const ProfilePage = ({ onProfileUpdate }) => {
           <h2 className="text-3xl font-black uppercase tracking-tight text-white font-poppins">
             Meu Perfil
           </h2>
-          <p className="text-gray-400 text-sm">{profile.email}</p>
+          <p className="text-gray-400 text-sm">{profile.email || ''}</p>
         </div>
       </div>
 

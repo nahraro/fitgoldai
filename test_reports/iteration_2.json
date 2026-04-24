@@ -1,0 +1,49 @@
+{
+  "summary": "Frontend-only stability regression focused on eliminating the recurring 'Failed to execute removeChild on Node' and 'error in <Text> component' runtime errors. Ran a deliberate stress test: 25 rapid tab switches (Dashboard ↔ Chat ↔ Perfil) plus all 3 chat modes with live LLM responses, profile edit/save, logout/re-login fresh-start. ZERO console errors detected across the full run. All critical data-testids present and working. App is stable.",
+  "backend_issues": { "critical": [], "minor": [] },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "tests_executed": [
+    "Login with teste@fitai.com / teste123 -> dashboard loads",
+    "STRESS TEST 1: 15 rapid Dashboard -> Chat -> Perfil cycles with 200ms gap -> 0 removeChild errors, 0 <Text> errors, 0 console errors",
+    "Chat MODO_NUTRICIONISTA: message sent, AI response received (data-testid=message-assistant rendered)",
+    "Mode switch to MODO_TREINADOR: message list cleared to 0, new message sent and AI responded",
+    "Mode switch to MODO_MOTIVADOR: message sent, AI response received",
+    "Dashboard values validated: peso_atual='80 kg'(then 79 after edit), IMC='26.1' -> '25.8', peso_ideal='66.5 kg', variacao='0.0 kg' (all finite numbers, no NaN/undefined)",
+    "Profile prefill verified: nome='João Silva', peso='80', altura='175' after reload",
+    "Profile edit peso 80 -> 79, clicked profile-save-button, toast 'Perfil atualizado com sucesso!' detected, value persisted (reload shows 79)",
+    "STRESS TEST 2: 10 more rapid tab switches post-operations -> still 0 console errors",
+    "Fresh-start: logout -> re-login -> open Chat -> 0 messages rendered, empty-state 'Olá! Como posso ajudar?' visible",
+    "ErrorBoundary: component exists at /app/frontend/src/components/ErrorBoundary.js, wired in App.js with data-testid='error-boundary-fallback'; no errors occurred so fallback correctly did NOT render"
+  ],
+  "console_error_counts": {
+    "removeChild_errors": 0,
+    "text_component_errors": 0,
+    "other_errors": 0,
+    "external_ignorable": 0
+  },
+  "test_report_links": [
+    "/app/test_reports/iteration_1.json",
+    "/app/backend/tests/backend_test.py (from previous iteration - backend 14/14 passing)"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "MainApp.js still uses framer-motion <motion.aside> (static sidebar, safe), <motion.button> (whileHover/whileTap, safe), and AnimatePresence wrapping mobile drawer enter/exit. This is OK because the drawer contents are static (no dynamic list reconciliation). Keep this pattern; the removeChild bug was caused by motion.div inside dynamic message/form lists which have now been removed from ChatPage and ProfilePage.",
+    "ChatPage.js renders messages with stable key={msg.id} where id = `msg-${Date.now()}` and `msg-${Date.now()+1}` — if two messages were ever pushed in the same ms this could cause React key collisions (unlikely but possible). Suggest using crypto.randomUUID() or a counter for extra safety.",
+    "ProfilePage handleSave always calls loadProfile() on success which triggers the full loading spinner (setLoading(true)) — minor UX: users see a flash of spinner after save. Could update state optimistically instead.",
+    "DashboardPage calculates IMC with profile.altura/peso but does not handle negative variação rendering '-0.0' if ultimo===primeiro but cast differs — not observed in test, low priority.",
+    "All required data-testids are present: dashboard-nav-button, chat-nav-button, profile-nav-button, logout-button, modo-nutricionista-button, modo-treinador-button, modo-motivador-button, chat-message-input, chat-send-button, message-user, message-assistant, profile-nome/idade/altura/peso-input, profile-save-button, reset-app-button, peso-atual-card, imc-card, peso-ideal-card, variacao-card, error-boundary-fallback."
+  ],
+  "updated_files": [],
+  "success_rate": { "backend": "not re-tested (frontend-only request)", "frontend": "100% (all 10 scenarios from the request passed)" },
+  "test_credentials": "Email: teste@fitai.com / Password: teste123 (from /app/memory/test_credentials.md) — verified working.",
+  "seed_data_creation": "None new; used existing test user. Updated profile.peso from 80 -> 79 during test.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Stability target was reached. The removeChild bug did NOT reproduce after main agent removed framer-motion from ChatPage.js and ProfilePage.js. Sidebar/drawer motion in MainApp.js is safe because it wraps static content. If the bug resurfaces, first check whether any new framer-motion / AnimatePresence was added around dynamic/conditional lists. Prior iteration 1 Playwright flows + this iteration cover the full e2e surface.",
+  "rca of the issue": "Previous removeChild error was caused by framer-motion reconciling DOM nodes it did not own in conditional/dynamic lists (ChatPage messages, Profile form animations). Fix verified: removing framer-motion from those pages and keeping it only around static/enter-exit blocks (sidebar, mobile drawer) eliminates the crash. 25 rapid tab switches + mode switches + save+reload triggered ZERO removeChild errors and ZERO <Text> component errors."
+}

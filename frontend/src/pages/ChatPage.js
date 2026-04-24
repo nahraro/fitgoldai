@@ -176,7 +176,7 @@ const ChatPage = () => {
                     }`}
                   >
                     <p className="text-xs md:text-sm leading-relaxed whitespace-pre-wrap font-inter break-words">
-                      {msg.content}
+                      {msg.content || ''}
                     </p>
                   </div>
                   {msg.role === 'user' && (
