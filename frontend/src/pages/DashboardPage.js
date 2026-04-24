@@ -1,0 +1,222 @@
+import React, { useState, useEffect } from 'react';
+import { API } from '@/App';
+import axios from 'axios';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import { Scale, Target, TrendingDown, Activity } from 'lucide-react';
+import { toast } from 'sonner';
+
+const DashboardPage = () => {
+  const [profile, setProfile] = useState(null);
+  const [progressData, setProgressData] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    loadData();
+  }, []);
+
+  const loadData = async () => {
+    setLoading(true);
+    try {
+      const [profileRes, progressRes] = await Promise.all([
+        axios.get(`${API}/profile`),
+        axios.get(`${API}/progress`)
+      ]);
+
+      setProfile(profileRes.data);
+      
+      // Format progress data for chart
+      const formattedData = progressRes.data.map((log) => ({
+        data: new Date(log.data).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }),
+        peso: log.peso
+      }));
+      setProgressData(formattedData);
+    } catch (error) {
+      toast.error('Erro ao carregar dados');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const calcularIMC = () => {
+    if (!profile) return 0;
+    const alturaM = profile.altura / 100;
+    return (profile.peso / (alturaM * alturaM)).toFixed(1);
+  };
+
+  const calcularPesoIdeal = () => {
+    if (!profile) return 0;
+    const alturaM = profile.altura / 100;
+    // Using BMI 22 as ideal
+    return (22 * alturaM * alturaM).toFixed(1);
+  };
+
+  const calcularVariacao = () => {
+    if (progressData.length < 2) return 0;
+    const primeiro = progressData[0].peso;
+    const ultimo = progressData[progressData.length - 1].peso;
+    return (ultimo - primeiro).toFixed(1);
+  };
+
+  if (loading) {
+    return (
+      <div className="container mx-auto px-4 py-8 flex items-center justify-center" style={{ height: 'calc(100vh - 200px)' }}>
+        <div className="text-center">
+          <div className="w-16 h-16 border-4 border-[#007AFF] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-[#A3A3A3]">Carregando...</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="container mx-auto px-4 py-8" data-testid="dashboard-page">
+      <h2 className="text-3xl font-black uppercase tracking-tight text-white font-barlow mb-6">
+        Seu Progresso
+      </h2>
+
+      {/* Metrics Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <Card className="bg-[#141414] border-[#262626]" data-testid="peso-atual-card">
+          <CardHeader className="pb-3">
+            <div className="flex items-center justify-between">
+              <CardTitle className="text-xs uppercase tracking-widest text-[#A3A3A3] font-medium">
+                Peso Atual
+              </CardTitle>
+              <Scale className="w-5 h-5 text-[#007AFF]" strokeWidth={1.5} />
+            </div>
+          </CardHeader>
+          <CardContent>
+            <p className="text-4xl font-black text-white font-barlow">{profile?.peso} <span className="text-xl">kg</span></p>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-[#141414] border-[#262626]" data-testid="imc-card">
+          <CardHeader className="pb-3">
+            <div className="flex items-center justify-between">
+              <CardTitle className="text-xs uppercase tracking-widest text-[#A3A3A3] font-medium">
+                IMC
+              </CardTitle>
+              <Activity className="w-5 h-5 text-[#34C759]" strokeWidth={1.5} />
+            </div>
+          </CardHeader>
+          <CardContent>
+            <p className="text-4xl font-black text-white font-barlow">{calcularIMC()}</p>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-[#141414] border-[#262626]" data-testid="peso-ideal-card">
+          <CardHeader className="pb-3">
+            <div className="flex items-center justify-between">
+              <CardTitle className="text-xs uppercase tracking-widest text-[#A3A3A3] font-medium">
+                Peso Ideal
+              </CardTitle>
+              <Target className="w-5 h-5 text-[#FF3B30]" strokeWidth={1.5} />
+            </div>
+          </CardHeader>
+          <CardContent>
+            <p className="text-4xl font-black text-white font-barlow">{calcularPesoIdeal()} <span className="text-xl">kg</span></p>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-[#141414] border-[#262626]" data-testid="variacao-card">
+          <CardHeader className="pb-3">
+            <div className="flex items-center justify-between">
+              <CardTitle className="text-xs uppercase tracking-widest text-[#A3A3A3] font-medium">
+                Variação
+              </CardTitle>
+              <TrendingDown className="w-5 h-5 text-[#007AFF]" strokeWidth={1.5} />
+            </div>
+          </CardHeader>
+          <CardContent>
+            <p className={`text-4xl font-black font-barlow ${
+              calcularVariacao() < 0 ? 'text-[#34C759]' : calcularVariacao() > 0 ? 'text-[#FF3B30]' : 'text-white'
+            }`}>
+              {calcularVariacao() > 0 ? '+' : ''}{calcularVariacao()} <span className="text-xl">kg</span>
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Progress Chart */}
+      {progressData.length > 1 && (
+        <Card className="bg-[#141414] border-[#262626] mb-8" data-testid="progress-chart-card">
+          <CardHeader>
+            <CardTitle className="text-xl font-bold uppercase tracking-tight text-white font-barlow">
+              Evolução de Peso
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ResponsiveContainer width="100%" height={300}>
+              <LineChart data={progressData}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#262626" opacity={0.3} />
+                <XAxis dataKey="data" stroke="#A3A3A3" style={{ fontSize: '12px' }} />
+                <YAxis stroke="#A3A3A3" style={{ fontSize: '12px' }} />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: '#141414',
+                    border: '1px solid #262626',
+                    borderRadius: '6px',
+                    color: '#FFFFFF'
+                  }}
+                />
+                <Line type="monotone" dataKey="peso" stroke="#007AFF" strokeWidth={3} dot={{ fill: '#007AFF', r: 5 }} />
+              </LineChart>
+            </ResponsiveContainer>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* User Info */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <Card className="bg-[#141414] border-[#262626]" data-testid="info-pessoal-card">
+          <CardHeader>
+            <CardTitle className="text-xl font-bold uppercase tracking-tight text-white font-barlow">
+              Informações Pessoais
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <div className="flex justify-between">
+              <span className="text-[#A3A3A3] text-sm">Altura:</span>
+              <span className="text-white font-medium">{profile?.altura} cm</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-[#A3A3A3] text-sm">Idade:</span>
+              <span className="text-white font-medium">{profile?.idade} anos</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-[#A3A3A3] text-sm">Tipo de Corpo:</span>
+              <span className="text-white font-medium capitalize">{profile?.tipo_corpo}</span>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-[#141414] border-[#262626]" data-testid="metas-card">
+          <CardHeader>
+            <CardTitle className="text-xl font-bold uppercase tracking-tight text-white font-barlow">
+              Metas e Atividade
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <div className="flex justify-between">
+              <span className="text-[#A3A3A3] text-sm">Objetivo:</span>
+              <span className="text-white font-medium capitalize">{profile?.objetivo?.replace('_', ' ')}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-[#A3A3A3] text-sm">Nível de Atividade:</span>
+              <span className="text-white font-medium capitalize">{profile?.nivel_atividade}</span>
+            </div>
+            {profile?.restricoes && (
+              <div className="flex justify-between">
+                <span className="text-[#A3A3A3] text-sm">Restrições:</span>
+                <span className="text-white font-medium">{profile.restricoes}</span>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+};
+
+export default DashboardPage;
