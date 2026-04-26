@@ -4,6 +4,7 @@ import { AuthContext, API } from '@/App';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { LayoutDashboard, MessageSquare, Dumbbell, User, LogOut, Trophy, TrendingUp, Menu, X } from 'lucide-react';
+import { LogoFull, LogoIcon } from '@/components/Logo';
 import axios from 'axios';
 import ChatPage from '@/pages/ChatPage';
 import DashboardPage from '@/pages/DashboardPage';
@@ -60,14 +61,7 @@ const MainApp = () => {
     <div className="h-[100dvh] bg-[#0B0F14] flex flex-col md:flex-row overflow-hidden">
       {/* Mobile Header */}
       <div className="md:hidden bg-gradient-to-r from-[#0f1419] to-[#0B0F14] border-b border-white/10 p-4 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 bg-gradient-to-br from-green-500 to-emerald-600 rounded-lg flex items-center justify-center">
-            <Dumbbell className="w-5 h-5 text-white" strokeWidth={2} />
-          </div>
-          <h1 className="text-lg font-black text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-emerald-500 font-poppins">
-            fitgoldAI
-          </h1>
-        </div>
+        <LogoFull iconSize={32} />
         <Button
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
           variant="ghost"
@@ -86,17 +80,7 @@ const MainApp = () => {
         className="hidden md:flex w-64 bg-gradient-to-b from-[#0f1419] to-[#0B0F14] border-r border-white/10 flex-col"
       >
         <div className="p-6 border-b border-white/10">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl flex items-center justify-center glow-green">
-              <Dumbbell className="w-6 h-6 text-white" strokeWidth={2} />
-            </div>
-            <div>
-              <h1 className="text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-emerald-500 font-poppins">
-                fitgoldAI
-              </h1>
-              <p className="text-xs text-gray-500">Premium</p>
-            </div>
-          </div>
+          <LogoFull iconSize={40} />
         </div>
 
         {profile && (
@@ -190,17 +174,7 @@ const MainApp = () => {
               className="md:hidden fixed left-0 top-0 bottom-0 w-64 bg-gradient-to-b from-[#0f1419] to-[#0B0F14] border-r border-white/10 z-50 flex flex-col"
             >
               <div className="p-6 border-b border-white/10">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl flex items-center justify-center glow-green">
-                    <Dumbbell className="w-6 h-6 text-white" strokeWidth={2} />
-                  </div>
-                  <div>
-                    <h1 className="text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-emerald-500 font-poppins">
-                      fitgoldAI
-                    </h1>
-                    <p className="text-xs text-gray-500">Premium</p>
-                  </div>
-                </div>
+                <LogoFull iconSize={40} />
               </div>
 
               {profile && (

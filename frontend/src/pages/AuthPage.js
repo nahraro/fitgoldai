@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from 'sonner';
 import { Dumbbell, Sparkles } from 'lucide-react';
+import { LogoIcon } from '@/components/Logo';
 
 const AuthPage = () => {
   const { login } = useContext(AuthContext);
@@ -90,9 +91,7 @@ const AuthPage = () => {
             className="flex items-center justify-center mb-4"
           >
             <div className="relative">
-              <div className="w-16 h-16 md:w-20 md:h-20 bg-gradient-to-br from-green-500 to-emerald-600 rounded-2xl flex items-center justify-center glow-green rotate-6">
-                <Dumbbell className="w-8 h-8 md:w-10 md:h-10 text-white" strokeWidth={2} />
-              </div>
+              <LogoIcon size={80} className="drop-shadow-[0_0_24px_rgba(34,208,112,0.35)]" />
               <Sparkles className="absolute -top-1 md:-top-2 -right-1 md:-right-2 w-5 h-5 md:w-6 md:h-6 text-yellow-400" />
             </div>
           </motion.div>
@@ -100,9 +99,32 @@ const AuthPage = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.3 }}
-            className="text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-green-400 via-emerald-500 to-green-600 font-poppins mb-2"
+            className="font-black tracking-tight text-3xl md:text-5xl font-poppins mb-2"
+            style={{ letterSpacing: '-0.02em' }}
           >
-            fitgoldAI
+            <span
+              style={{
+                backgroundImage: 'linear-gradient(135deg, #22D070 0%, #34D082 60%, #ffffff 100%)',
+                backgroundClip: 'text',
+                WebkitBackgroundClip: 'text',
+                color: 'transparent'
+              }}
+            >
+              fitgold
+            </span>
+            <span
+              className="ml-1"
+              style={{
+                backgroundImage: 'linear-gradient(135deg, #F7C24A 0%, #E0A82E 100%)',
+                backgroundClip: 'text',
+                WebkitBackgroundClip: 'text',
+                color: 'transparent',
+                fontSize: '0.7em',
+                letterSpacing: '0.04em'
+              }}
+            >
+              AI
+            </span>
           </motion.h1>
           <motion.p
             initial={{ opacity: 0 }}
