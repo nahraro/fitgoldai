@@ -87,11 +87,25 @@ Aplicativo premium de saúde, nutrição e treino físico com assistente de IA a
 - ✅ Chat IA com 3 prompts especializados (Nutricionista/Treinador/Motivador)
 - ✅ Respostas curtas e diretas (5-8 linhas)
 
+### Feb 26, 2026 — Persistência de Sessão (Auth Refresh Fix)
+- ✅ Removido `localStorage.clear()` no mount (era o "Fresh Start" anterior — agora descontinuado)
+- ✅ Token + userId persistidos em `localStorage` (`fitgold_token`, `fitgold_user_id`)
+- ✅ Bootstrap de sessão: valida token via `GET /api/profile` antes de renderizar (sem flash de logout)
+- ✅ Loading inicial com spinner enquanto restaura (`data-testid="auth-bootstrapping"`)
+- ✅ Interceptor axios global para 401 → logout automático se token expirar
+- ✅ Sincronização entre abas via `storage` event
+- ✅ `Navigate replace` evita voltar pra /auth no botão back
+- ✅ **Smoke test 7/7 verde**: F5 mantém logado, refresh dentro do Chat mantém, logout limpa, refresh pós-logout fica em /auth, 0 erros no console
+
 ## 8. Backlog (Prioritizado)
 
 ### P1 (Próximas)
-- **Gamificação/Badges (UI)**: streak de dias ativos, metas atingidas, evolução de peso (backend models existem)
-- **Notificações/Lembretes (UI)**: toasts de treino, refeição, alerta de inatividade
+- **Reset de senha por email** (Resend/SendGrid/dev)
+- **Suporte WhatsApp + chat interno**
+- **Áudio voz → texto** (OpenAI Whisper via Emergent LLM Key)
+- **Streaming de respostas + emojis** nas respostas da IA
+- **Gamificação/Badges UI**: streak, metas, evolução
+- **Notificações/Lembretes** (toasts)
 
 ### P2 (Futuro)
 - Refatorar `server.py` em módulos `/app/backend/routes/` e `/app/backend/models/`
