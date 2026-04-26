@@ -57,7 +57,7 @@ const MainApp = () => {
   };
 
   return (
-    <div className="min-h-[100dvh] bg-[#0B0F14] flex flex-col md:flex-row">
+    <div className="h-[100dvh] bg-[#0B0F14] flex flex-col md:flex-row overflow-hidden">
       {/* Mobile Header */}
       <div className="md:hidden bg-gradient-to-r from-[#0f1419] to-[#0B0F14] border-b border-white/10 p-4 flex items-center justify-between">
         <div className="flex items-center gap-3">
@@ -273,7 +273,7 @@ const MainApp = () => {
       </AnimatePresence>
 
       {/* Main Content */}
-      <main className="flex-1 flex flex-col overflow-hidden">
+      <main className="flex-1 min-w-0 flex flex-col overflow-hidden">
         {/* Header - Hidden on mobile (info shown in mobile menu) */}
         <header className="hidden md:block bg-gradient-to-r from-[#0f1419] to-[#0B0F14] border-b border-white/10 p-6">
           <div className="flex items-center justify-between">
@@ -293,11 +293,11 @@ const MainApp = () => {
 
         {/* Content Area - Chat gets full width, others get padding */}
         {activeTab === 'chat' ? (
-          <div className="flex-1 overflow-hidden">
+          <div className="flex-1 min-h-0 overflow-hidden">
             <ChatPage key="chat-page" />
           </div>
         ) : (
-          <div className="flex-1 overflow-y-auto p-4 md:p-6">
+          <div className="flex-1 min-h-0 overflow-y-auto p-4 md:p-6">
             {activeTab === 'dashboard' && <DashboardPage key="dashboard-page" />}
             {activeTab === 'profile' && <ProfilePage key="profile-page" onProfileUpdate={loadProfile} />}
           </div>

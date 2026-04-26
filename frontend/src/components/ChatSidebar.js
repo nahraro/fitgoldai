@@ -24,6 +24,7 @@ export default function ChatSidebar({
 
   const handleDelete = async (e, chatId) => {
     e.stopPropagation();
+    e.preventDefault();
     if (!window.confirm('Apagar esta conversa?')) return;
     setDeletingId(chatId);
     try {
@@ -34,9 +35,9 @@ export default function ChatSidebar({
   };
 
   const content = (
-    <div className="h-full flex flex-col bg-[#0F1318] border-r border-white/10">
+    <div className="h-full w-full flex flex-col bg-[#0F1318] border-r border-white/10">
       {/* Header */}
-      <div className="p-3 border-b border-white/10 flex items-center justify-between">
+      <div className="p-3 border-b border-white/10 flex items-center gap-2 flex-shrink-0">
         <button
           type="button"
           data-testid="new-chat-button"
@@ -44,16 +45,16 @@ export default function ChatSidebar({
             onNewChat();
             if (onCloseMobile) onCloseMobile();
           }}
-          className="flex-1 flex items-center gap-2 px-3 py-2.5 rounded-lg bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white text-sm font-medium transition-all"
+          className="flex-1 min-w-0 flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white text-sm font-medium transition-all"
         >
-          <Plus className="w-4 h-4" strokeWidth={2} />
-          Novo chat
+          <Plus className="w-4 h-4 flex-shrink-0" strokeWidth={2} />
+          <span className="truncate">Novo chat</span>
         </button>
         {onCloseMobile ? (
           <button
             type="button"
             onClick={onCloseMobile}
-            className="md:hidden ml-2 p-2 text-gray-400 hover:text-white rounded-lg"
+            className="md:hidden flex-shrink-0 p-2 text-gray-400 hover:text-white rounded-lg"
             aria-label="Fechar"
             data-testid="chat-sidebar-close"
           >
@@ -63,7 +64,10 @@ export default function ChatSidebar({
       </div>
 
       {/* List */}
-      <div className="flex-1 overflow-y-auto p-2" data-testid="chat-list">
+      <div
+        className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-2"
+        data-testid="chat-list"
+      >
         {loading ? (
           <div className="text-center text-xs text-gray-500 py-6">Carregando conversas...</div>
         ) : safeChats.length === 0 ? (
@@ -92,20 +96,25 @@ export default function ChatSidebar({
                     }}
                     role="button"
                     tabIndex={0}
-                    className={`group w-full flex items-center gap-2 px-3 py-2.5 rounded-lg text-left transition-all cursor-pointer ${
+                    className={`group relative w-full flex items-center gap-2 pl-3 pr-2 py-2.5 rounded-lg text-left transition-all cursor-pointer ${
                       isActive
                         ? 'bg-green-500/10 border border-green-500/30 text-white'
                         : 'text-gray-300 hover:bg-white/5 border border-transparent'
                     }`}
                   >
-                    <MessageSquare className="w-4 h-4 flex-shrink-0 text-gray-500" strokeWidth={1.8} />
-                    <span className="flex-1 truncate text-sm">{chat.title || 'Nova conversa'}</span>
+                    <MessageSquare
+                      className="w-4 h-4 flex-shrink-0 text-gray-500"
+                      strokeWidth={1.8}
+                    />
+                    <span className="flex-1 min-w-0 truncate text-sm">
+                      {chat.title || 'Nova conversa'}
+                    </span>
                     <button
                       type="button"
                       data-testid={`chat-delete-${chat.id}`}
                       onClick={(e) => handleDelete(e, chat.id)}
                       disabled={deletingId === chat.id}
-                      className="opacity-40 group-hover:opacity-100 p-1 text-gray-500 hover:text-red-400 transition-all disabled:opacity-30"
+                      className="flex-shrink-0 opacity-40 group-hover:opacity-100 p-1 text-gray-500 hover:text-red-400 transition-all disabled:opacity-30"
                       aria-label="Apagar conversa"
                     >
                       <Trash2 className="w-3.5 h-3.5" strokeWidth={1.8} />
@@ -128,15 +137,18 @@ export default function ChatSidebar({
           type="button"
           onClick={onOpenMobile}
           data-testid="chat-sidebar-open"
-          className="md:hidden absolute top-3 left-3 z-20 p-2 bg-white/5 border border-white/10 rounded-lg text-white"
+          className="md:hidden fixed top-[72px] left-3 z-30 p-2 bg-white/10 backdrop-blur border border-white/10 rounded-lg text-white shadow-lg"
           aria-label="Abrir lista de conversas"
         >
           <Menu className="w-5 h-5" strokeWidth={2} />
         </button>
       ) : null}
 
-      {/* Desktop sidebar */}
-      <aside className="hidden md:flex w-64 flex-shrink-0" data-testid="chat-sidebar-desktop">
+      {/* Desktop sidebar - parte do flex layout, sem sobrepor */}
+      <aside
+        className="hidden md:block w-72 flex-shrink-0 h-full"
+        data-testid="chat-sidebar-desktop"
+      >
         {content}
       </aside>
 
@@ -149,7 +161,7 @@ export default function ChatSidebar({
             role="presentation"
           />
           <aside
-            className="md:hidden fixed top-0 left-0 bottom-0 w-72 z-50 shadow-2xl"
+            className="md:hidden fixed top-0 left-0 bottom-0 w-72 max-w-[85vw] z-50 shadow-2xl"
             data-testid="chat-sidebar-mobile"
           >
             {content}
